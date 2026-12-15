@@ -40,7 +40,7 @@
 1. 打开 Chrome 浏览器，访问 `chrome://extensions/`
 2. 启用页面右上角的 **"开发者模式"**。
 3. 点击 **"加载已解压的扩展程序"**。
-4. 选择本项目的根目录。
+4. 选择本项目的 `src/` 目录。
 
 ### 2. 使用测试规则
 1. 打开 `test/example_config.zh-CN.txt`（中文版）或 `test/example_config.en.txt`（英文版）。
@@ -51,6 +51,12 @@
 1. 在浏览器中访问需要触发重定向的 URL。
 2. 验证其行为是否与预期一致。
 3. 检查 Service Worker 的控制台日志以获取详细的调试信息。
+
+### 4. 检查规则编辑器的光标和选区（#2）
+1. 在选项页的开发者工具中临时添加样式 `#jump_list, .highlight-layer { font-family: Arial !important; }`。
+2. 在编辑器空行粘贴 `=https://example.com/iiiiiiiiiiiiiiiiiiiiii####https://example.org/test`，无需保存。
+3. 将光标移到行尾，确认它紧跟最后一个字符。选中目标网址，确认选区从 `####` 之后开始，到行尾结束。
+4. 把开头的 `=` 分别换成 `^` 和 `*`，再加长连续的 `i` 直到出现横向滚动，重复检查。
 
 ## 🤖 自动化规则验证
 

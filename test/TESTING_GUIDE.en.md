@@ -40,7 +40,7 @@ The `test` directory is central to local testing and contains the following key 
 1.  Open Chrome and navigate to `chrome://extensions/`.
 2.  Enable **"Developer mode"** in the top-right corner.
 3.  Click **"Load unpacked"**.
-4.  Select the root directory of this project.
+4.  Select the project's `src/` directory.
 
 ### 2. Use Test Rules
 1.  Open `test/example_config.en.txt` (for English) or `test/example_config.zh-CN.txt` (for Chinese).
@@ -51,6 +51,12 @@ The `test` directory is central to local testing and contains the following key 
 1.  In your browser, visit a URL that should trigger a redirection.
 2.  Verify that the behavior is as expected.
 3.  Check the Service Worker's console logs for detailed debugging information.
+
+### 4. Check the Rules Editor Caret and Selection (#2)
+1.  In DevTools on the Options page, temporarily add `#jump_list, .highlight-layer { font-family: Arial !important; }`.
+2.  Paste `=https://example.com/iiiiiiiiiiiiiiiiiiiiii####https://example.org/test` on a blank line without saving.
+3.  Move the caret to the end of the line. It should sit just after the last character. Select the target URL and verify that the selection runs from just after `####` to the end of the line.
+4.  Repeat with `^` and `*` in place of the leading `=`, then add enough consecutive `i` characters to test horizontal scrolling.
 
 ## 🤖 Automated Rule Validation
 

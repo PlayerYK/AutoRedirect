@@ -1013,11 +1013,12 @@
             color: transparent;
         }
 
+        /* 高亮只改变颜色，避免字宽变化导致文字与输入框的光标和选区错位。 */
         .highlight-layer .hl-comment { color: #9ca3af; }
-        .highlight-layer .hl-exact { color: #059669; font-weight: 600; }
-        .highlight-layer .hl-prefix { color: #2563eb; font-weight: 600; }
-        .highlight-layer .hl-suffix { color: #d97706; font-weight: 600; }
-        .highlight-layer .hl-separator { color: #64748b; font-weight: 700; }
+        .highlight-layer .hl-exact { color: #059669; }
+        .highlight-layer .hl-prefix { color: #2563eb; }
+        .highlight-layer .hl-suffix { color: #d97706; }
+        .highlight-layer .hl-separator { color: #64748b; }
         .highlight-layer .hl-contains { color: #475569; }
         .highlight-layer .hl-target { color: #7c3aed; }
 
