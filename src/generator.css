@@ -1,0 +1,39 @@
+#generator_form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+#generator_form > label,
+#generator_form > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  font-weight: 550;
+}
+#generator_form textarea {
+  resize: none;
+  min-height: 38px;
+  font-weight: 400;
+}
+#generator_form textarea[aria-invalid="true"] {
+  border-color: var(--bad);
+}
+#generator_preview {
+  background: var(--muted);
+  color: var(--dim);
+  padding: 10px;
+  border-radius: 6px;
+  max-height: max(72px, 18vh);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+#generator_preview .hl-separator {
+  white-space: nowrap;
+}
+#generator_status {
+  font-size: 13px;
+  margin-top: -6px;
+}
+#generator_status:empty {
+  display: none;
+}

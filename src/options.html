@@ -1,1404 +1,163 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="optionsTitle"></title>
-    <style type="text/css">
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: #f1f5f9;
-            min-height: 100vh;
-            color: #1e293b;
-            line-height: 1.6;
-        }
-
-        .container {
-            max-width: 1800px;
-            margin: 0 auto;
-            padding: 20px;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        #header {
-            text-align: center;
-            margin-bottom: 20px;
-            padding: 20px 0;
-            flex-shrink: 0;
-        }
-
-        #title {
-            font-size: 2.5rem;
-            font-weight: 600;
-            color: #0f172a;
-            margin-bottom: 10px;
-        }
-
-        .subtitle {
-            color: #64748b;
-            font-size: 1.1rem;
-            font-weight: 400;
-        }
-
-        .main-content {
-            display: grid;
-            grid-template-columns: minmax(800px, 1fr) 500px;
-            gap: 30px;
-            flex: 1;
-            min-height: 0;
-        }
-
-        .config-panel {
-            background: white;
-            border-radius: 8px;
-            border: 1px solid #e2e8f0;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .right-panel {
-            display: flex;
-            flex-direction: column;
-            gap: 0;
-            overflow: hidden;
-            background: #fff;
-            border-radius: 8px;
-            border: 1px solid #e2e8f0;
-        }
-
-        .help-panel {
-            background: white;
-            border-radius: 8px;
-            border: 1px solid #e2e8f0;
-            overflow: hidden;
-            flex: 1;
-            min-height: 0;
-        }
-
-        .section-header {
-            background: #f8fafc;
-            color: #0f172a;
-            padding: 20px 30px;
-            font-size: 1.3rem;
-            font-weight: 600;
-            border-bottom: 1px solid #e2e8f0;
-            flex-shrink: 0;
-        }
-
-        .section-content {
-            padding: 30px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .help-content {
-            padding: 25px;
-        }
-
-        .option {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .option-name {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #1e293b;
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            flex-shrink: 0;
-        }
-
-        .line {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .jump-list {
-            width: 100%;
-            flex: 1;
-            min-height: 300px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            padding: 15px;
-            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-            font-size: 14px;
-            line-height: 1.5;
-            resize: vertical;
-            background: #fff;
-            overflow-y: auto;
-            white-space: nowrap;
-            overflow-x: auto;
-            word-wrap: normal;
-        }
-
-        .jump-list:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
-        }
-
-        .jump-list:focus-visible {
-            outline: 2px solid #2563eb;
-            outline-offset: -2px;
-        }
-
-        .help-section {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            color: #1e293b;
-            padding: 20px;
-            border-radius: 6px;
-            margin-bottom: 15px;
-        }
-
-        .help-section:last-child {
-            margin-bottom: 0;
-        }
-
-        .help-section h3 {
-            font-size: 1.1rem;
-            font-weight: 600;
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            color: #1e293b;
-        }
-
-        .help-section ul {
-            list-style: none;
-        }
-
-        .help-section li {
-            margin-bottom: 8px;
-            padding-left: 20px;
-            position: relative;
-            font-size: 0.9rem;
-            color: #475569;
-        }
-
-        .help-section li::before {
-            content: '•';
-            position: absolute;
-            left: 0;
-            top: 0;
-            color: #94a3b8;
-        }
-
-        .help-section strong {
-            color: #1e293b;
-            font-weight: 600;
-        }
-
-        .button-container {
-            margin-top: 25px;
-            text-align: center;
-            flex-shrink: 0;
-        }
-
-        /* Primary button */
-        #save,
-        #test_redirect,
-        #batch_test_redirect {
-            background: #2563eb;
-            color: white;
-            border: none;
-            padding: 10px 24px;
-            font-size: 0.9rem;
-            font-weight: 500;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: background 0.15s;
-        }
-
-        #save:hover,
-        #test_redirect:hover,
-        #batch_test_redirect:hover {
-            background: #1d4ed8;
-        }
-
-        #save:active,
-        #test_redirect:active,
-        #batch_test_redirect:active {
-            background: #1e40af;
-        }
-
-        #msg-alert {
-            background: #fef2f2;
-            color: #991b1b;
-            border: 1px solid #fecaca;
-            padding: 15px 25px;
-            border-radius: 6px;
-            margin-top: 20px;
-            display: none;
-            white-space: pre-wrap;
-        }
-
-        #footer {
-            text-align: center;
-            padding: 15px;
-            color: #64748b;
-            font-size: 0.9rem;
-            flex-shrink: 0;
-        }
-
-        .foot-text {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            padding: 10px 20px;
-            border-radius: 6px;
-            display: inline-block;
-        }
-
-        .msg-correct {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: #2563eb;
-            color: #fff;
-            border: none;
-            border-radius: 6px;
-            padding: 15px 20px;
-            font-size: 14px;
-            z-index: 1000;
-            display: none;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-        }
-
-        /* 扩展开关样式 */
-        .extension-switch-container {
-            margin: 20px 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .switch-wrapper {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: white;
-            padding: 12px 24px;
-            border-radius: 8px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-        }
-
-        .switch-label {
-            font-size: 1rem;
-            font-weight: 600;
-            color: #1e293b;
-        }
-
-        .switch-status {
-            font-size: 0.9rem;
-            font-weight: 600;
-            min-width: 40px;
-        }
-
-        .switch-status.enabled {
-            color: #2563eb;
-        }
-
-        .switch-status.disabled {
-            color: #6b7280;
-        }
-
-        /* Modern flat toggle switch */
-        .slideThree {
-            width: 44px;
-            height: 24px;
-            position: relative;
-            margin: 0;
-            flex-shrink: 0;
-        }
-
-        .slideThree input[type=checkbox] {
-            position: absolute;
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-
-        .slideThree label {
-            display: block;
-            width: 44px;
-            height: 24px;
-            background: #d1d5db;
-            border-radius: 12px;
-            cursor: pointer;
-            position: absolute;
-            top: 0;
-            left: 0;
-            transition: background 0.2s;
-        }
-
-        .slideThree label::after {
-            content: '';
-            display: block;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #fff;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            transition: transform 0.2s;
-        }
-
-        .slideThree input[type=checkbox]:checked + label {
-            background: #2563eb;
-        }
-
-        .slideThree input[type=checkbox]:checked + label::after {
-            transform: translateX(20px);
-        }
-
-        /* 隐藏滚动条但保持滚动功能 */
-        .jump-list {
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-
-        .jump-list::-webkit-scrollbar {
-            display: none;
-        }
-
-        .help-panel {
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-
-        .help-panel::-webkit-scrollbar {
-            display: none;
-        }
-
-        /* 匹配类型内联样式 */
-        .match-symbol {
-            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            padding: 2px 6px;
-            border-radius: 3px;
-            font-size: 13px;
-            font-weight: 600;
-            color: #475569;
-            margin: 0 2px;
-        }
-
-        .match-symbol.exact {
-            color: #059669;
-            border-color: #a7f3d0;
-        }
-
-        .match-symbol.prefix {
-            color: #2563eb;
-            border-color: #bfdbfe;
-        }
-
-        .match-symbol.suffix {
-            color: #d97706;
-            border-color: #fde68a;
-        }
-
-        .match-symbol.contains {
-            color: #475569;
-            border-color: #cbd5e1;
-        }
-
-        .match-symbol.comment {
-            color: #6b7280;
-            border-color: #e5e7eb;
-        }
-
-        .match-example {
-            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            padding: 2px 6px;
-            border-radius: 3px;
-            font-size: 12px;
-            color: #475569;
-            margin: 0 2px;
-        }
-
-        /* 响应式设计 */
-        @media (min-width: 1600px) {
-            .main-content {
-                grid-template-columns: minmax(900px, 1fr) 600px;
-            }
-        }
-
-        @media (min-width: 1900px) {
-            .main-content {
-                grid-template-columns: minmax(1000px, 1fr) 700px;
-            }
-        }
-
-        @media (max-width: 1200px) {
-            .main-content {
-                grid-template-columns: minmax(600px, 1fr) 450px;
-                gap: 20px;
-            }
-        }
-
-        @media (max-width: 968px) {
-            .main-content {
-                grid-template-columns: 1fr;
-                gap: 20px;
-            }
-
-            .right-panel {
-                max-height: none;
-                overflow-y: visible;
-            }
-
-            .container {
-                padding: 15px;
-            }
-
-            #title {
-                font-size: 2rem;
-            }
-
-            .section-content {
-                padding: 20px;
-            }
-
-            .help-content {
-                padding: 20px;
-            }
-
-            .jump-list {
-                padding: 15px;
-            }
-        }
-
-        @media (max-width: 640px) {
-            .help-section {
-                padding: 15px;
-            }
-
-            #header {
-                padding: 15px 0;
-            }
-
-            .container {
-                padding: 10px;
-            }
-        }
-
-        /* 测试工具样式 */
-        .test-input {
-            width: 100%;
-            padding: 12px 15px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 14px;
-            font-family: inherit;
-            background: #fff;
-        }
-
-        .test-input:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
-        }
-
-        .test-input:focus-visible {
-            outline: 2px solid #2563eb;
-            outline-offset: -2px;
-        }
-
-        .test-result {
-            margin-top: 20px;
-            padding: 0;
-            border-radius: 6px;
-            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-            font-size: 13px;
-            line-height: 1.5;
-        }
-
-        .test-result:empty {
-            display: none;
-        }
-
-        .redirect-step {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            padding: 15px;
-            margin-bottom: 10px;
-        }
-
-        .redirect-step:last-child {
-            margin-bottom: 0;
-        }
-
-        .step-header {
-            font-weight: 600;
-            color: #1e293b;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-        }
-
-        .step-number {
-            background: #2563eb;
-            color: white;
-            border-radius: 50%;
-            width: 24px;
-            height: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            font-weight: 600;
-            margin-right: 10px;
-            flex-shrink: 0;
-        }
-
-        .step-url {
-            color: #2563eb;
-            word-break: break-all;
-            margin: 5px 0;
-            padding: 8px 12px;
-            background: #fff;
-            border: 1px solid #e2e8f0;
-            border-radius: 4px;
-        }
-
-        .step-rule {
-            color: #64748b;
-            font-size: 12px;
-            margin-top: 5px;
-            padding: 6px 10px;
-            background: #f1f5f9;
-            border-radius: 4px;
-        }
-
-        .warning-step {
-            background: #fffbeb;
-            border-color: #fde68a;
-        }
-
-        .warning-step .step-number {
-            background: #d97706;
-            color: #fff;
-        }
-
-        .error-step {
-            background: #fef2f2;
-            border-color: #fecaca;
-        }
-
-        .error-step .step-number {
-            background: #dc2626;
-        }
-
-        .no-match {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            color: #64748b;
-            padding: 15px;
-            border-radius: 6px;
-            text-align: center;
-        }
-
-        .multiple-matches {
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            color: #92400e;
-            padding: 15px;
-            border-radius: 6px;
-        }
-
-        .match-item {
-            background: #fff;
-            border: 1px solid #e2e8f0;
-            border-radius: 4px;
-            padding: 10px;
-            margin: 8px 0;
-        }
-
-        .match-url {
-            color: #2563eb;
-            word-break: break-all;
-            font-weight: 500;
-        }
-
-        .match-rule {
-            color: #64748b;
-            font-size: 12px;
-            margin-top: 5px;
-        }
-
-        /* 日志显示样式 */
-        .log-controls {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-            padding: 15px;
-            background: #f8fafc;
-            border-radius: 6px;
-            border: 1px solid #e2e8f0;
-        }
-
-        .log-control-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .log-control-group label {
-            font-weight: 600;
-            color: #1e293b;
-        }
-
-        .log-level-select {
-            padding: 6px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            background: white;
-            font-size: 14px;
-        }
-
-        /* Secondary outline buttons */
-        .clear-logs-btn,
-        .copy-logs-btn {
-            background: #fff;
-            color: #374151;
-            border: 1px solid #d1d5db;
-            padding: 7px 16px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 500;
-            transition: all 0.15s;
-        }
-
-        .copy-logs-btn {
-            margin-right: 10px;
-        }
-
-        .clear-logs-btn:hover,
-        .copy-logs-btn:hover {
-            background: #f9fafb;
-            border-color: #9ca3af;
-        }
-
-        .clear-logs-btn:active,
-        .copy-logs-btn:active {
-            background: #f3f4f6;
-        }
-
-        .test-logs {
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            background: #fff;
-            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-            font-size: 13px;
-            line-height: 1.4;
-            max-height: 400px;
-            overflow-y: auto;
-            scrollbar-width: thin;
-            scrollbar-color: #cbd5e1 #f1f5f9;
-        }
-
-        .test-logs::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .test-logs::-webkit-scrollbar-track {
-            background: #f1f5f9;
-            border-radius: 3px;
-        }
-
-        .test-logs::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 3px;
-        }
-
-        .test-logs::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-
-        .log-entry {
-            padding: 8px 12px;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .log-entry:last-child {
-            border-bottom: none;
-        }
-
-        .log-header {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 4px;
-        }
-
-        .log-time {
-            color: #64748b;
-            font-size: 11px;
-            font-weight: 500;
-        }
-
-        .log-level {
-            font-weight: 600;
-            font-size: 11px;
-            padding: 2px 6px;
-            border-radius: 3px;
-            color: white;
-        }
-
-        .log-debug .log-level {
-            background: #6b7280;
-        }
-
-        .log-info .log-level {
-            background: #2563eb;
-        }
-
-        .log-warn .log-level {
-            background: #d97706;
-        }
-
-        .log-error .log-level {
-            background: #dc2626;
-        }
-
-        .log-message {
-            color: #1e293b;
-            margin-bottom: 4px;
-        }
-
-        .log-data {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 4px;
-            padding: 8px;
-            margin-top: 6px;
-            font-size: 11px;
-            color: #475569;
-            white-space: pre-wrap;
-            overflow-x: auto;
-        }
-
-        .no-logs {
-            padding: 20px;
-            text-align: center;
-            color: #64748b;
-        }
-
-        /* 标签页导航样式 */
-        .tab-navigation {
-            display: flex;
-            background: #fff;
-            border-bottom: 1px solid #e2e8f0;
-            border-radius: 8px 8px 0 0;
-            overflow: hidden;
-        }
-
-        .tab-button {
-            flex: 1;
-            background: #f8fafc;
-            border: none;
-            padding: 15px 20px;
-            font-size: 1rem;
-            font-weight: 600;
-            color: #64748b;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            border-bottom: 3px solid transparent;
-        }
-
-        .tab-button:hover {
-            background: #f1f5f9;
-            color: #1e293b;
-        }
-
-        .tab-button.active {
-            background: #fff;
-            color: #2563eb;
-            border-bottom-color: #2563eb;
-        }
-
-        .tab-content {
-            display: none;
-            flex: 1;
-            overflow-y: auto;
-            padding: 0;
-            animation: fadeIn 0.2s ease-in;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        .tab-content .config-panel {
-            border: none;
-            border-radius: 0;
-            margin-bottom: 0;
-        }
-
-        .tab-content .help-panel {
-            border: none;
-            border-radius: 0;
-            height: 100%;
-        }
-
-        #test-tab {
-            flex-direction: column;
-            gap: 0;
-        }
-
-        #test-tab.active {
-            display: flex;
-        }
-
-        #test-tab .config-panel:first-child {
-            flex-shrink: 0;
-        }
-
-        #test-tab .config-panel:last-child {
-            flex-shrink: 0;
-        }
-
-        /* 消息提示样式 */
-        .msg-success {
-            background: #f0fdf4;
-            color: #166534;
-            border: 1px solid #bbf7d0;
-            border-radius: 6px;
-            padding: 10px 15px;
-            margin-top: 15px;
-            display: block;
-        }
-
-        .msg-error {
-            background: #fef2f2;
-            color: #991b1b;
-            border: 1px solid #fecaca;
-            border-radius: 6px;
-            padding: 10px 15px;
-            margin-top: 15px;
-            display: block;
-        }
-
-        /* 编辑器工具栏 */
-        .editor-toolbar {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 10px;
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-bottom: none;
-            border-radius: 6px 6px 0 0;
-            flex-shrink: 0;
-        }
-
-        .toolbar-btn {
-            background: #fff;
-            border: 1px solid #d1d5db;
-            border-radius: 4px;
-            padding: 4px 10px;
-            font-size: 12px;
-            cursor: pointer;
-            color: #374151;
-            font-family: inherit;
-            white-space: nowrap;
-            transition: all 0.15s;
-        }
-
-        .toolbar-btn:hover {
-            background: #f1f5f9;
-            border-color: #9ca3af;
-        }
-
-        .toolbar-btn:active {
-            background: #e2e8f0;
-        }
-
-        .toolbar-separator {
-            width: 1px;
-            height: 20px;
-            background: #d1d5db;
-        }
-
-        .toolbar-hint {
-            font-size: 11px;
-            color: #94a3b8;
-            margin-left: auto;
-        }
-
-        /* 编辑器容器 */
-        .editor-container {
-            display: flex;
-            flex: 1;
-            min-height: 200px;
-            border: 1px solid #cbd5e1;
-            border-radius: 0 0 6px 6px;
-            overflow: hidden;
-        }
-
-        .editor-container:focus-within {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
-        }
-
-        .line-numbers {
-            width: 45px;
-            flex-shrink: 0;
-            background: #f8fafc;
-            border-right: 1px solid #e2e8f0;
-            padding: 15px 5px 15px 0;
-            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-            font-size: 14px;
-            line-height: 1.5;
-            color: #94a3b8;
-            text-align: right;
-            overflow: hidden;
-            user-select: none;
-            white-space: pre;
-        }
-
-        .line-numbers .ln-error {
-            color: #ef4444;
-            background: #fef2f2;
-            display: inline-block;
-            width: 100%;
-            border-radius: 2px;
-        }
-
-        .editor-wrapper {
-            flex: 1;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .highlight-layer {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            padding: 15px;
-            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-            font-size: 14px;
-            line-height: 1.5;
-            white-space: pre;
-            pointer-events: none;
-            color: transparent;
-        }
-
-        /* 高亮只改变颜色，避免字宽变化导致文字与输入框的光标和选区错位。 */
-        .highlight-layer .hl-comment { color: #9ca3af; }
-        .highlight-layer .hl-exact { color: #059669; }
-        .highlight-layer .hl-prefix { color: #2563eb; }
-        .highlight-layer .hl-suffix { color: #d97706; }
-        .highlight-layer .hl-separator { color: #64748b; }
-        .highlight-layer .hl-contains { color: #475569; }
-        .highlight-layer .hl-target { color: #7c3aed; }
-
-        .editor-container .jump-list {
-            border: none;
-            border-radius: 0;
-            width: 100%;
-            height: 100%;
-            background: transparent;
-            position: relative;
-            z-index: 1;
-            color: transparent;
-            caret-color: #1e293b;
-            resize: none;
-            overflow: auto;
-        }
-
-        .editor-container .jump-list:focus,
-        .editor-container .jump-list:focus-visible {
-            outline: none;
-            border-color: transparent;
-            box-shadow: none;
-        }
-
-        /* 规则统计栏 */
-        .rule-stats {
-            display: flex;
-            gap: 15px;
-            padding: 6px 15px;
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-top: none;
-            border-radius: 0 0 6px 6px;
-            font-size: 12px;
-            color: #64748b;
-            flex-shrink: 0;
-        }
-
-        .rule-stats .stat-item {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .stat-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-
-        .stat-dot.valid { background: #2563eb; }
-        .stat-dot.comment { background: #9ca3af; }
-        .stat-dot.error { background: #ef4444; }
-
-        /* 测试模式切换 */
-        .test-mode-switcher {
-            display: flex;
-            gap: 0;
-            margin-bottom: 15px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            overflow: hidden;
-        }
-
-        .mode-btn {
-            flex: 1;
-            background: #f8fafc;
-            border: none;
-            padding: 8px 12px;
-            font-size: 13px;
-            font-weight: 500;
-            color: #64748b;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .mode-btn:not(:last-child) {
-            border-right: 1px solid #cbd5e1;
-        }
-
-        .mode-btn:hover {
-            background: #f1f5f9;
-        }
-
-        .mode-btn.active {
-            background: #2563eb;
-            color: #fff;
-        }
-
-        .test-mode-panel {
-            display: none;
-        }
-
-        .test-mode-panel.active {
-            display: block;
-        }
-
-        /* 批量测试 */
-        .batch-textarea {
-            width: 100%;
-            min-height: 120px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            padding: 10px 12px;
-            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-            font-size: 13px;
-            line-height: 1.5;
-            resize: vertical;
-            background: #fff;
-        }
-
-        .batch-textarea:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
-        }
-
-        .batch-result {
-            margin-top: 15px;
-        }
-
-        .batch-result:empty {
-            display: none;
-        }
-
-        .batch-summary {
-            display: flex;
-            gap: 12px;
-            padding: 10px 14px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            margin-bottom: 10px;
-            font-size: 13px;
-            color: #475569;
-        }
-
-        .batch-card {
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            margin-bottom: 6px;
-            overflow: hidden;
-            transition: border-color 0.15s;
-        }
-
-        .batch-card:last-child {
-            margin-bottom: 0;
-        }
-
-        .batch-card-header {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 12px;
-            cursor: pointer;
-            user-select: none;
-            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-            font-size: 12px;
-            line-height: 1.4;
-            background: #fafafa;
-        }
-
-        .batch-card-header:hover {
-            background: #f1f5f9;
-        }
-
-        .batch-card-arrow {
-            flex-shrink: 0;
-            width: 16px;
-            text-align: center;
-            color: #94a3b8;
-            transition: transform 0.15s;
-            font-size: 10px;
-        }
-
-        .batch-card.open .batch-card-arrow {
-            transform: rotate(90deg);
-        }
-
-        .batch-card-status {
-            flex-shrink: 0;
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-        }
-
-        .batch-card-status.matched { background: #16a34a; }
-        .batch-card-status.no-match { background: #9ca3af; }
-        .batch-card-status.error { background: #ef4444; }
-        .batch-card-status.multi { background: #d97706; }
-
-        .batch-card-url {
-            flex: 1;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            color: #1e293b;
-        }
-
-        .batch-card-target {
-            flex-shrink: 0;
-            max-width: 45%;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            color: #2563eb;
-        }
-
-        .batch-card-target.none {
-            color: #9ca3af;
-            font-style: italic;
-        }
-
-        .batch-card-detail {
-            display: none;
-            padding: 10px 12px;
-            border-top: 1px solid #e2e8f0;
-            background: #fff;
-            font-size: 12px;
-        }
-
-        .batch-card.open .batch-card-detail {
-            display: block;
-        }
-    </style>
-    <script type="text/javascript" src="script/i18n.js"></script>
-    <script type="text/javascript" src="script/redirect-engine.js"></script>
-    <script type="text/javascript" src="script/config-manager.js"></script>
-    <script type="text/javascript" src="script/options.js"></script>
-</head>
-<body>
-    <div class="container">
-        <div id="header">
-            <div id="title" data-i18n="optionsTitle"></div>
-            
-            <!-- 扩展总开关 -->
-            <div class="extension-switch-container">
-                <div class="switch-wrapper">
-                    <span class="switch-label" data-i18n="optionsSwitchLabel"></span>
-                    <div class="slideThree">
-                        <input type="checkbox" value="None" id="extension_enabled_switch" name="extension_enabled_switch" />
-                        <label for="extension_enabled_switch"></label>
-                    </div>
-                    <span class="switch-status" id="switch_status" data-i18n="optionsSwitchStatusOff"></span>
-                </div>
-            </div>
-            
-            <div class="subtitle" data-i18n="optionsSubtitle"></div>
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="optionsTitle">AutoRedirect</title>
+    <link rel="icon" type="image/svg+xml" href="images/logo.svg" />
+    <link rel="stylesheet" href="options.css" />
+    <link rel="stylesheet" href="generator.css" />
+    <script defer src="script/i18n.js"></script>
+    <script defer src="script/redirect-engine.js"></script>
+    <script type="module" src="script/options.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1><img src="images/logo.svg" alt="" width="27" height="27" />AutoRedirect</h1>
+      <div id="rule_tools" role="group" data-aria="ui_rules">
+        <button id="templates" data-icon="grid" aria-haspopup="dialog"><span data-i18n="ui_templates"></span></button>
+        <button id="btn_comment_toggle" data-icon="comment"><span data-i18n="ui_comment"></span></button>
+        <button id="restore" data-icon="undo" disabled><span data-i18n="ui_restore"></span></button>
+        <button id="history" data-icon="history" aria-haspopup="dialog" disabled>
+          <span data-i18n="ui_previous"></span>
+        </button>
+      </div>
+      <button id="help" data-icon="help" data-aria="ui_help" aria-haspopup="dialog">
+        <span data-i18n="ui_help"></span>
+      </button>
+      <label class="toggle">
+        <span data-i18n="ui_auto"></span>
+        <input type="checkbox" role="switch" id="extension_enabled_switch" disabled />
+      </label>
+      <div class="save-tools">
+        <div id="state_text">
+          <span id="switch_status" role="status"></span>
+          <span id="draft_status" hidden></span>
         </div>
-        <div class="main-content">
-            <!-- 左侧配置面板 -->
-            <div class="config-panel">
-                <div class="section-header" data-i18n="optionsRulesConfigHeader"></div>
-                <div class="section-content">
-                    <div class="option">
-                        <div class="option-name">
-                            <a href="https://playeryk.github.io/AutoRedirect/" target="_blank"
-                                style="color: #2563eb; text-decoration: none; display: flex; align-items: center; gap: 10px;"
-                                data-i18n="optionsOnlineDocsLink">
-                            </a>
-                        </div>
-                        <div class="line">
-                            <div class="editor-toolbar">
-                                <button type="button" class="toolbar-btn" id="btn_comment_toggle" title="Ctrl+/">
-                                    <span data-i18n="editorToggleComment"></span>
-                                </button>
-                                <div class="toolbar-separator"></div>
-                                <span class="toolbar-hint" data-i18n="editorShortcutHint"></span>
-                            </div>
-                            <div class="editor-container">
-                                <div class="line-numbers" id="line_numbers" aria-hidden="true"></div>
-                                <div class="editor-wrapper">
-                                    <div class="highlight-layer" id="highlight_layer" aria-hidden="true"></div>
-                                    <textarea name="jump_list" id="jump_list" class="jump-list"
-                                        data-i18n-placeholder="optionsRulesPlaceholder"
-                                        spellcheck="false"></textarea>
-                                </div>
-                            </div>
-                            <div class="rule-stats" id="rule_stats"></div>
-                        </div>
-                    </div>
-                    <div class="button-container">
-                        <button type="button" id="save" data-i18n="optionsSaveButton"></button>
-                    </div>
-                    <div id="msg-alert"></div>
-                </div>
-            </div>
-            <!-- 右侧面板容器 -->
-            <div class="right-panel">
-                <!-- 标签页导航 -->
-                <div class="tab-navigation">
-                    <button class="tab-button active" data-tab="guide" data-i18n="optionsGuideTab"></button>
-                    <button class="tab-button" data-tab="test" data-i18n="optionsTestToolTab"></button>
-                </div>
-            
-                <!-- 使用指南标签页 -->
-                <div class="tab-content active" id="guide-tab">
-                    <!-- 帮助面板 -->
-                    <div class="help-panel">
-                        <div class="section-header" data-i18n="guideHeader"></div>
-                        <div class="help-content">
-                            <div class="help-section" style="text-align: center; padding: 40px;">
-                                <p data-i18n="guideRedirectMessage" style="margin-bottom: 20px; font-size: 1rem;"></p>
-                                <a href="https://playeryk.github.io/AutoRedirect/" target="_blank" data-i18n="guideRedirectLink"
-                                    style="font-weight: bold; font-size: 1.1rem; color: #2563eb; text-decoration: none;"></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- 测试工具标签页 -->
-                <div class="tab-content" id="test-tab">
-                    <!-- 测试工具区域 -->
-                    <div class="config-panel">
-                        <div class="section-header" data-i18n="testToolHeader"></div>
-                        <div class="section-content">
-                            <div class="test-mode-switcher">
-                                <button type="button" class="mode-btn active" id="mode_single" data-i18n="testModeSingle"></button>
-                                <button type="button" class="mode-btn" id="mode_batch" data-i18n="testModeBatch"></button>
-                            </div>
-                            <!-- 单条测试 -->
-                            <div class="test-mode-panel active" id="single_test_panel">
-                                <div class="option">
-                                    <div class="option-name" data-i18n="testToolUrlLabel"></div>
-                                    <div class="line">
-                                        <input type="text" id="test_url" class="test-input" data-i18n-placeholder="testToolUrlPlaceholder" />
-                                    </div>
-                                </div>
-                                <div class="button-container">
-                                    <button type="button" id="test_redirect" data-i18n="testToolTestButton"></button>
-                                </div>
-                                <div id="test_result" class="test-result"></div>
-                            </div>
-                            <!-- 批量测试 -->
-                            <div class="test-mode-panel" id="batch_test_panel">
-                                <div class="option">
-                                    <div class="option-name" data-i18n="batchTestUrlLabel"></div>
-                                    <div class="line">
-                                        <textarea id="batch_urls" class="batch-textarea" rows="6"
-                                            data-i18n-placeholder="batchTestPlaceholder" spellcheck="false"></textarea>
-                                    </div>
-                                </div>
-                                <div class="button-container">
-                                    <button type="button" id="batch_test_redirect" data-i18n="batchTestButton"></button>
-                                </div>
-                                <div id="batch_result" class="batch-result"></div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- 日志显示区域 -->
-                    <div class="config-panel" style="margin-top: 20px;">
-                        <div class="section-header" data-i18n="logsHeader"></div>
-                        <div class="section-content">
-                            <div class="log-controls">
-                                <div class="log-control-group">
-                                    <label for="log_level" data-i18n="logsLevelLabel"></label>
-                                    <select id="log_level" class="log-level-select">
-                                        <option value="0" data-i18n="logsLevelDebug"></option>
-                                        <option value="1" selected data-i18n="logsLevelInfo"></option>
-                                        <option value="2" data-i18n="logsLevelWarn"></option>
-                                        <option value="3" data-i18n="logsLevelError"></option>
-                                    </select>
-                                </div>
-                                <div class="log-control-group">
-                                    <button type="button" id="copy_logs" class="copy-logs-btn" data-i18n="logsCopyButton"></button>
-                                    <button type="button" id="clear_logs" class="clear-logs-btn" data-i18n="logsClearButton"></button>
-                                </div>
-                            </div>
-                            <div id="test_logs" class="test-logs">
-                                <div class="no-logs" data-i18n="logsNoLogs"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <button id="save" class="primary" disabled data-i18n="ui_save"></button>
+      </div>
+    </header>
+    <div id="notice" hidden>
+      <span id="notice_text" role="status"></span>
+      <button id="notice_action" hidden></button>
     </div>
-
-    <div class="msg-correct" id="tips"></div>
-</body>
+    <div id="activation" hidden>
+      <span id="activation_text" role="status"></span>
+      <div class="actions">
+        <button class="secondary" id="enable_saved"></button>
+        <button id="enable_later" data-i18n="ui_later"></button>
+      </div>
+    </div>
+    <nav id="views" data-aria="ui_workspace">
+      <button data-view="rules" data-i18n="ui_rules" aria-controls="rules"></button>
+      <button data-view="tests" data-i18n="ui_test" aria-controls="tests"></button>
+    </nav>
+    <main>
+      <section id="rules" aria-labelledby="rules_title">
+        <h2 id="rules_title" class="visually-hidden" data-i18n="ui_rules"></h2>
+        <div class="editor-container">
+          <div id="line_numbers" aria-hidden="true"></div>
+          <div class="editor-wrapper">
+            <div class="highlight-layer" id="highlight_layer" aria-hidden="true"></div>
+            <div id="welcome" hidden>
+              <h3 data-i18n="ui_start"></h3>
+              <p data-i18n="ui_startHint"></p>
+              <div class="actions">
+                <button class="secondary" id="insert_example" data-icon="plus">
+                  <span data-i18n="ui_example"></span>
+                </button>
+                <button id="open_generator" aria-haspopup="dialog" data-i18n="ui_generatorTitle"></button>
+                <button id="blank" data-i18n="ui_blank"></button>
+              </div>
+            </div>
+            <textarea
+              name="jump_list"
+              id="jump_list"
+              class="jump-list"
+              aria-labelledby="rules_title"
+              wrap="off"
+              autocomplete="off"
+              spellcheck="false"
+              autocapitalize="off"
+              data-i18n-placeholder="ui_placeholder"
+            ></textarea>
+          </div>
+        </div>
+        <div id="diagnostics" hidden></div>
+        <div id="rule_stats">
+          <span id="rule_count"></span>
+          <button id="issues" aria-controls="diagnostics" aria-expanded="false"></button>
+          <button id="return_result" hidden data-i18n="ui_return"></button>
+          <span id="position"></span>
+          <kbd id="shortcut"></kbd>
+        </div>
+      </section>
+      <section id="tests" aria-labelledby="tests_title">
+        <div class="modes">
+          <h2 id="tests_title" data-i18n="ui_test"></h2>
+          <button id="mode_single" aria-pressed="true" aria-controls="single_test_panel" data-i18n="ui_single"></button>
+          <button id="mode_batch" aria-pressed="false" aria-controls="batch_test_panel" data-i18n="ui_batch"></button>
+          <span data-i18n="ui_simBrief" data-i18n-title="ui_simulation" class="muted"></span>
+          <button id="load_inputs" hidden data-i18n="ui_loadSamples" data-aria="ui_examples"></button>
+        </div>
+        <div id="test_body">
+          <div id="single_test_panel">
+            <form id="single_form">
+              <input
+                type="text"
+                id="test_url"
+                data-aria="ui_testUrl"
+                data-i18n-placeholder="ui_testUrl"
+                spellcheck="false"
+                required
+              />
+              <button class="secondary" id="test_redirect" data-i18n="ui_run"></button>
+            </form>
+            <div id="test_result"></div>
+          </div>
+          <div id="batch_test_panel" hidden>
+            <form id="batch_form">
+              <textarea
+                id="batch_urls"
+                wrap="off"
+                data-aria="ui_batchHint"
+                data-i18n-placeholder="ui_batchHint"
+                rows="5"
+                spellcheck="false"
+                required
+              ></textarea>
+              <div class="batch-actions">
+                <span class="summary" id="batch_summary"></span>
+                <button class="secondary" id="batch_test_redirect" data-i18n="ui_runBatch"></button>
+              </div>
+            </form>
+            <div id="lesson" hidden>
+              <div class="result-heading">
+                <strong id="lesson_title" role="status" aria-describedby="lesson_hint"></strong>
+                <button id="lesson_dismiss" data-i18n="ui_lessonEnd"></button>
+              </div>
+              <p id="lesson_hint"></p>
+              <div class="actions">
+                <button class="link" id="lesson_edit" data-i18n="ui_tryOwn"></button>
+              </div>
+            </div>
+            <div id="batch_result"></div>
+          </div>
+          <div id="test_placeholder">
+            <h3 data-i18n="ui_before"></h3>
+            <p data-i18n="ui_beforeHint"></p>
+          </div>
+          <div id="announcer" role="status" class="visually-hidden"></div>
+        </div>
+      </section>
+    </main>
+    <dialog id="dialog" aria-labelledby="dialog_title">
+      <div class="dialog-head">
+        <h2 id="dialog_title"></h2>
+        <button id="close" data-icon="close" data-aria="ui_cancel"></button>
+      </div>
+      <div id="dialog_body"></div>
+      <div class="actions" id="dialog_actions"></div>
+    </dialog>
+  </body>
 </html>

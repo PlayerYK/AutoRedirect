@@ -1,5 +1,7 @@
 # AutoRedirect example rules
 # Write one rule per line. Put comments on their own lines starting with #.
+# New installs start paused. Paste into a draft and test both examples before saving and enabling.
+# Line numbers include blank lines and comments. Fix errors before saving. Warnings allow saving.
 # https://playeryk.github.io/AutoRedirect/
 
 # Use = for an exact match. This rule matches the root of localhost:3000 over HTTP or HTTPS.
@@ -14,6 +16,8 @@ staging.internal*####https://staging.example.com
 
 # In a template, {1} and {2} reuse the text matched by the first and second * wildcards.
 # A target domain without a scheme uses HTTP for HTTP sources and HTTPS otherwise.
+# https://old-domain.com/docs?lang=zh#start keeps the path and query. Chrome omits #start from web requests.
+# https://search.example.org/?q=https://old-domain.com/docs should stay unchanged.
 old-domain.com/*####new-domain.com/{1}
 example.com/*/page/*####https://newsite.com/{1}/newpage/{2}
 # Use the same capture twice.
@@ -61,3 +65,30 @@ electron-app://####https://app.example.com/
 *.localprod####https://production.example.com
 *config.json$####https://config.example.com
 
+#### Literal URLs and compatibility
+# The dot and question mark are literal. Changing the host or dropping the ? should prevent the match.
+=old.example/path?value=foo####https://new.example/found
+
+# These two destinations resolve to the same address. No choice page is needed.
+=https://routes.example/start####/finish
+=https://routes.example/start####https://routes.example/finish
+
+# The older =/autoredirect-demo/*.html pattern also matches web pages. Use file:/// for local files only.
+# {2} takes the part after autoredirect-demo/ without sending the parent directory.
+=file:///*/autoredirect-demo/*.html####https://preview.example/{2}
+
+# Legacy web paths start at the first matching directory. Keep the repeated docs/ segment.
+# =docs/*.html####https://new.example/{2}
+# https://old.example/docs/a/docs/b.html → https://new.example/a/docs/b
+# A path inside a query does not match. Keep this example commented out.
+
+# Copy one of the following practice rules into a blank draft and remove the leading # and space.
+# Domain migration. Keep the path and query.
+# =https://old.example.com/*####https://new.example.com/{1}
+# https://old.example.com/docs/start?lang=zh → https://new.example.com/docs/start?lang=zh
+# https://other.example.com/docs/start should stay unchanged.
+
+# Redirect a single URL. The query must match too.
+# =https://app.example.com/start####https://app.example.com/welcome
+# https://app.example.com/start → https://app.example.com/welcome
+# https://app.example.com/start?mode=preview should stay unchanged.

@@ -1,238 +1,112 @@
-// 引入共享的重定向引擎和配置管理器
-importScripts('redirect-engine.js');
-importScripts('config-manager.js');
+importScripts("redirect-engine.js", "config-manager.js", "navigation.js");
 
-// Initialize extension
-chrome.runtime.onInstalled.addListener(async (details) => {
-  await initializeExtension();
-});
+// Do not retain or print the user's real URLs. The options page has its own test logger.
+RedirectEngine.Logger.setLevel(Infinity);
 
-chrome.runtime.onStartup.addListener(async () => {
-  await initializeExtension();
-});
+const navigation = new NavigationController(chrome, RedirectEngine, readRuntime);
+const configTypes = new Set(["getConfigState", "saveRules", "setAuto", "clearBackup"]);
+const choiceTypes = new Set(["getChoseData", "chooseTarget", "visitOnce"]);
+let actionState;
 
-async function initializeExtension() {
-  try {
-    const result = await chrome.storage.local.get(["jump_list_auto"]);
-    let isAutoStoredValue = result.jump_list_auto;
-    let isAuto;
-
-    if (isAutoStoredValue === undefined) {
-      isAuto = 1;
-      await chrome.storage.local.set({ jump_list_auto: 1 });
-    } else {
-      isAuto = Number(isAutoStoredValue);
-    }
-
-    const iconPath19On = chrome.runtime.getURL("images/icon_19_on.png");
-    const iconPath19Off = chrome.runtime.getURL("images/icon_19_off.png");
-    const iconPath38On = chrome.runtime.getURL("images/icon_38_on.png");
-    const iconPath38Off = chrome.runtime.getURL("images/icon_38_off.png");
-
-    if (isAuto === 1) {
-      await chrome.action.setIcon({
-        path: {
-          19: iconPath19On,
-          38: iconPath38On,
-        },
-      });
-      await chrome.action.setTitle({
-        title: "Auto Redirect - On"
-      });
-    } else {
-      await chrome.action.setIcon({
-        path: {
-          19: iconPath19Off,
-          38: iconPath38Off,
-        },
-      });
-      await chrome.action.setTitle({
-        title: "Auto Redirect - Off"
-      });
-    }
-  } catch (error) {
-    console.error("Error in initializeExtension:", error); // 保留一个顶层错误记录以防万一
-  }
+function reportUnavailable() {
+  console.warn("AutoRedirect: unable to complete this operation.");
 }
 
-// Called when the url of a tab changes.
-async function checkForValidUrl(tabId, changeInfo, tab) {
-  if (tab && tab.url && tab.url.indexOf("file:///") > -1) {
-    const result = await chrome.storage.local.get(["jump_list_auto"]);
+function syncAction(enabled) {
+  if (actionState?.enabled === enabled) return actionState.ready;
+  const name = enabled ? "on" : "off";
+  const title = chrome.i18n.getMessage(enabled ? "redirectEnabledTitle" : "redirectPausedTitle");
+  const ready = Promise.all([
+    chrome.action.setIcon({
+      path: {
+        19: chrome.runtime.getURL("images/icon_19_" + name + ".png"),
+        38: chrome.runtime.getURL("images/icon_38_" + name + ".png")
+      }
+    }),
+    chrome.action.setTitle({ title })
+  ]).catch(error => {
+    if (actionState?.ready === ready) actionState = undefined;
+    throw error;
+  });
+  actionState = { enabled, ready };
+  return ready;
+}
+
+async function readRuntime() {
+  await navigation.ready;
+  const state = await ConfigManager.getState();
+  const snapshot = navigation.apply(state);
+  // Failure to draw the toolbar icon must not disable rule processing.
+  await syncAction(state.enabled).catch(reportUnavailable);
+  return snapshot;
+}
+
+async function initialize(installation) {
+  if (installation) await ConfigManager.initialize(installation.reason === "install");
+  await readRuntime();
+}
+
+async function configure(message) {
+  const response = await ConfigManager.handleMessage(message);
+  if (response.state) {
+    let snapshot;
     try {
-      const configManager = self.ConfigManager || ConfigManager;
-      if (!configManager) {
-        throw new Error('ConfigManager未加载');
-      }
-      const jump_list = await configManager.getConfig();
-      const isAuto = result.jump_list_auto || 0;
-      if (isAuto == 1) {
-        startProcess(tab, jump_list);
-      }
-    } catch (error) {
-      console.warn("Failed to get config for file URL:", error.message);
-      return;
+      snapshot = await readRuntime();
+    } catch {
+      // A completed local write is not confirmation that navigation is ready.
+      // The settings page can verify its request ID without writing again.
+      if (!response.ok) return { ok: false, error: "read" };
+      return message.type === "saveRules"
+        ? { ok: false, error: "unknown", state: response.state }
+        : { ok: false, error: "unknown" };
+    }
+    // Do not confirm a stale write after another page saved or paused.
+    if (
+      response.ok &&
+      (response.state.revision !== snapshot.revision ||
+        response.state.text !== snapshot.text ||
+        response.state.enabled !== snapshot.enabled)
+    ) {
+      return { ok: false, error: "conflict", state: await ConfigManager.getState() };
     }
   }
+  return response;
 }
 
-//Listen for any changes to the URL of any tab.
-chrome.tabs.onUpdated.addListener(checkForValidUrl);
+// Register synchronously so a sleeping worker receives the event which woke it.
+chrome.runtime.onInstalled.addListener(details => initialize(details).catch(reportUnavailable));
+chrome.runtime.onStartup.addListener(() => initialize().catch(reportUnavailable));
+chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
+const webPages = { urls: ["http://*/*", "https://*/*"], types: ["main_frame"] };
+chrome.webRequest.onBeforeRequest.addListener(details => {
+  navigation
+    .navigate(details.tabId, details.url, details.method, details.requestId, details.initiator)
+    .catch(reportUnavailable);
+}, webPages);
+chrome.webRequest.onCompleted.addListener(details => navigation.finishRequest(details), webPages);
+chrome.webRequest.onErrorOccurred.addListener(details => navigation.finishRequest(details), webPages);
+chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
+  navigation.updated(tabId, change, tab).catch(reportUnavailable);
+});
+chrome.tabs.onRemoved.addListener(tabId => navigation.close(tabId).catch(reportUnavailable));
 
-// 缓存待传递给chose.html的数据，避免 setTimeout 竞态
-let pendingChoseData = null;
-
-// 缓存已解析的规则，避免每次请求重新解析
-let cachedRules = null;
-let cachedRulesSource = null;
-
-function getParsedRules(jumpList) {
-  if (cachedRulesSource === jumpList && cachedRules) {
-    return cachedRules;
-  }
-  cachedRules = RedirectEngine.parseRedirectRules(jumpList);
-  cachedRulesSource = jumpList;
-  return cachedRules;
-}
-
-function appendTimestamp(url) {
-  try {
-    const u = new URL(url);
-    u.searchParams.set('t', Date.now());
-    return u.toString();
-  } catch (e) {
-    return url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
-  }
-}
-
-async function startProcess(tab, jump_list = null) {
-  if (!tab || !tab.id || !tab.url) return;
-
-  const tabId = tab.id;
-  const url = tab.url;
-
-  if (!jump_list) {
-    try {
-      const configManager = self.ConfigManager || ConfigManager;
-      if (!configManager) {
-        throw new Error('ConfigManager未加载');
-      }
-      jump_list = await configManager.getConfig();
-    } catch (error) {
-      console.warn("Failed to get config in startProcess:", error.message);
-      return;
-    }
-  }
-
-  const rules = getParsedRules(jump_list);
-  const { result_list, rule_info } = RedirectEngine.findRedirectMatches(url, rules);
-
-  switch (result_list.length) {
-    case 0:
-      break;
-    case 1:
-      chrome.tabs.update(tabId, {
-        url: appendTimestamp(result_list[0]),
-      });
-      break;
-    default:
-      pendingChoseData = { value: result_list, rules: rule_info };
-      chrome.tabs.update(tabId, {
-        url: chrome.runtime.getURL("chose.html"),
-      });
-      break;
-  }
-}
-
-// Handle web requests using webRequest API (observe-only, non-blocking)
-chrome.webRequest.onBeforeRequest.addListener(
-  async function (details) {
-    if (details.tabId < 0) return;
-
-    const result = await chrome.storage.local.get(["jump_list_auto"]);
-    const isAuto = result.jump_list_auto || 0;
-
-    if (isAuto != 1) {
-      return;
-    }
-
-    const url = details.url;
-
-    try {
-      const configManager = self.ConfigManager || ConfigManager;
-      if (!configManager) {
-        throw new Error('ConfigManager未加载');
-      }
-      const jump_list = await configManager.getConfig();
-      const rules = getParsedRules(jump_list);
-      const { result_list, rule_info } = RedirectEngine.findRedirectMatches(url, rules);
-
-      switch (result_list.length) {
-        case 0:
-          break;
-        case 1:
-          chrome.tabs.update(details.tabId, {
-            url: result_list[0],
-          });
-          break;
-        default:
-          pendingChoseData = { value: result_list, rules: rule_info };
-          chrome.tabs.update(details.tabId, {
-            url: chrome.runtime.getURL("chose.html"),
-          });
-          break;
-      }
-    } catch (error) {
-      console.warn("Failed to get config in onBeforeRequest:", error.message);
-      return;
-    }
-  },
-  {
-    urls: ["http://*/*", "https://*/*"],
-    types: ["main_frame"],
-  }
-);
-
-// 立即执行初始化，确保service worker每次启动时都设置正确的状态
-(async () => {
-  try {
-    await initializeExtension();
-  } catch (error) {
-    console.error("Error in immediate initialization:", error);
-  }
-})();
-
-// 监听扩展图标点击事件，打开选项页面
-chrome.action.onClicked.addListener((tab) => {
-  chrome.runtime.openOptionsPage();
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (sender.id !== chrome.runtime.id || !sender.url) return;
+  let operation;
+  if (configTypes.has(message?.type) && sender.url.split("#")[0] === chrome.runtime.getURL("options.html")) {
+    operation = configure(message);
+  } else if (choiceTypes.has(message?.type)) {
+    operation = navigation.choice(message, sender);
+  } else return;
+  operation.then(respond, () => respond({ ok: false, error: "unknown" }));
+  return true;
 });
 
-// 监听chose.html主动请求数据（替代 setTimeout 竞态）
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request.type === 'getChoseData') {
-    if (pendingChoseData) {
-      sendResponse({ type: 'urls', value: pendingChoseData.value, rules: pendingChoseData.rules });
-      pendingChoseData = null;
-    } else {
-      sendResponse({ type: 'urls', value: [], rules: [] });
-    }
-    return true;
-  }
+chrome.storage.onChanged.addListener((changes, namespace) => {
+  if (namespace !== "local") return;
+  ConfigManager.invalidate();
+  navigation.invalidate(changes);
+  readRuntime().catch(reportUnavailable);
 });
 
-// 监听存储变化，更新图标和标题，清除规则缓存
-chrome.storage.onChanged.addListener(async (changes, namespace) => {
-  if (namespace === 'local') {
-    if (changes.jump_list_auto) {
-      try {
-        await initializeExtension();
-      } catch (error) {
-        console.error("Failed to re-initialize after storage change:", error);
-      }
-    }
-    if (changes.jump_list) {
-      cachedRules = null;
-      cachedRulesSource = null;
-    }
-  }
-});
+initialize().catch(reportUnavailable);

@@ -10,13 +10,14 @@ AutoRedirect 是一个Chrome浏览器扩展，实现智能URL重定向功能。�
 
 ### 核心构建命令
 ```bash
-# 构建扩展包（主要命令）
+# 以下每条命令都会升版并重建 dist/，按需选择一条
+# 生成可直接加载的目录
 npm run build
-# 或
+# 生成可上传的 ZIP
 npm run package
-# 或
+# 打包别名
 npm run pack
-# 或
+# 仅构建目录，等同于 npm run build
 node build.js
 ```
 
@@ -34,10 +35,10 @@ npm run docs:preview
 
 ### 测试命令
 ```bash
-# 测试中文配置规则
+# 双语规则、工具、引擎、配置和导航
+npm test
+# 分别运行中文和英文配置规则
 node test/test_config_rules.zh-CN.js
-
-# 测试英文配置规则
 node test/test_config_rules.en.js
 ```
 
@@ -59,9 +60,8 @@ node test/test_config_rules.en.js
 - 日志系统（Logger）用于调试
 
 ### 配置管理器功能
-- 多级配置获取：内存缓存 → 本地存储 → 远程获取
-- 多语言支持（中英文配置）
-- 配置缓存和状态管理
+- 规则从内存缓存或 `chrome.storage.local` 读取。保存时核对版本，默认保留一份上一版。
+- 新安装时暂停自动跳转，示例随扩展提供。旧版本仍可能使用文档站上的两份示例下载地址。
 
 ## 重要文件位置
 
@@ -97,13 +97,14 @@ node test/test_config_rules.en.js
 ## 构建和部署
 
 ### 构建流程
-- 使用 `build.js` 脚本将 `src/` 目录打包为 `dist/AutoRedirect-{version}.zip`
+- `node build.js` 将 `src/` 复制到 `dist/`，`node build.js package` 还会生成 `dist/AutoRedirect-{version}.zip`
 - 版本号从 `src/manifest.json` 中自动读取
 - 支持macOS和Linux系统（需要zip命令）
 
 ### 版本管理
-- 版本号在 `src/manifest.json` 中定义
-- 构建时自动生成对应版本的zip文件
+- 每轮实际修改完成时都要 bump 一次版本号，默认递增补丁版本（patch）。同一轮修改多个文件只升一次，纯讨论和只读审查不升版。
+- 以 `src/manifest.json` 为准。只升版时执行 `node -e "require('./build.js').bumpVersion()"`，同步 `package.json`、`package-lock.json` 顶层和根包的版本，不清空 `dist/`。
+- 若本轮已通过构建或打包自动升版，不再重复递增。交付前核对四处版本一致，并说明新旧版本号。
 
 ## 调试和日志
 
@@ -122,7 +123,7 @@ node test/test_config_rules.en.js
 项目支持中英文双语：
 - 扩展界面：通过 `src/_locales/` 实现
 - 文档网站：通过VitePress多语言配置
-- 配置示例：提供详细的中文说明
+- 配置示例：提供中英文说明
 
 ## 注意事项
 

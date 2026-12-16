@@ -4,168 +4,20 @@
     "description": "The name of the extension."
   },
   "extensionDescription": {
-    "message": "强大的URL重定向工具 - 支持多种匹配模式和URL模板替换",
+    "message": "网站换了域名，旧书签照用。自定义网址跳转规则，批量预览跳转结果，随时暂停或恢复。",
     "description": "The description of the extension."
   },
   "extensionDefaultTitle": {
     "message": "自动重定向",
     "description": "The default title for the browser action."
   },
-  "popupTitle": {
-    "message": "启用/禁用扩展",
-    "description": "The title of the popup window."
-  },
-  "popupStatusOn": {
-    "message": "开启",
-    "description": "The ON status on the switch."
-  },
-  "popupStatusOff": {
-    "message": "关闭",
-    "description": "The OFF status on the switch."
-  },
   "optionsTitle": {
     "message": "Auto Redirect 设置",
     "description": "The title of the options page."
   },
-  "optionsSwitchLabel": {
-    "message": "扩展状态：",
-    "description": "Label for the main extension enable/disable switch."
-  },
-  "optionsSwitchStatusOn": {
-    "message": "开启",
-    "description": "Text indicating the switch is on."
-  },
-  "optionsSwitchStatusOff": {
-    "message": "关闭",
-    "description": "Text indicating the switch is off."
-  },
-  "optionsSubtitle": {
-    "message": "配置您的自动重定向规则",
-    "description": "Subtitle on the options page."
-  },
-  "textOn": {
-    "message": "开",
-    "description": "Generic 'ON' text, used in CSS switches."
-  },
-  "textOff": {
-    "message": "关",
-    "description": "Generic 'OFF' text, used in CSS switches."
-  },
-  "optionsRulesConfigHeader": {
-    "message": "重定向规则配置",
-    "description": "Header for the rule configuration panel."
-  },
-  "optionsOnlineDocsLink": {
-    "message": "在线文档与测试",
-    "description": "Link text for online documentation and testing."
-  },
-  "optionsRulesPlaceholder": {
-    "message": "请在此输入您的重定向规则，每行一条规则，格式：原始URL####目标URL",
-    "description": "Placeholder text for the redirection rules textarea."
-  },
-  "optionsSaveButton": {
-    "message": "保存配置",
-    "description": "Text for the save button."
-  },
-  "optionsGuideTab": {
-    "message": "使用指南",
-    "description": "Tab title for the user guide."
-  },
-  "optionsTestToolTab": {
-    "message": "测试工具",
-    "description": "Tab title for the test tool."
-  },
-  "guideRedirectMessage": {
-    "message": "完整的用户指南、高级功能说明和所有测试用例都已迁移至在线文档，以提供更及时的更新和更好的阅读体验。",
-    "description": "Message to inform users that the guide has moved online."
-  },
-  "guideRedirectLink": {
-    "message": "点击此处访问在线文档",
-    "description": "Link text to the online documentation."
-  },
-  "guideHeader": {
-    "message": "使用指南",
-    "description": "Header for the user guide section."
-  },
-  "testToolHeader": {
-    "message": "重定向测试工具",
-    "description": "Header for the redirect test tool section."
-  },
-  "testToolUrlLabel": {
-    "message": "测试URL",
-    "description": "Label for the test URL input."
-  },
-  "testToolUrlPlaceholder": {
-    "message": "请输入要测试的URL，例如：https://example.com/path",
-    "description": "Placeholder for the test URL input."
-  },
-  "testToolTestButton": {
-    "message": "测试重定向",
-    "description": "Text for the test redirect button."
-  },
-  "logsHeader": {
-    "message": "测试日志",
-    "description": "Header for the test logs section."
-  },
-  "logsLevelLabel": {
-    "message": "日志级别：",
-    "description": "Label for the log level selector."
-  },
-  "logsLevelDebug": {
-    "message": "DEBUG (详细)",
-    "description": "Log level option: DEBUG."
-  },
-  "logsLevelInfo": {
-    "message": "INFO (一般)",
-    "description": "Log level option: INFO."
-  },
-  "logsLevelWarn": {
-    "message": "WARN (警告)",
-    "description": "Log level option: WARN."
-  },
-  "logsLevelError": {
-    "message": "ERROR (错误)",
-    "description": "Log level option: ERROR."
-  },
-  "logsCopyButton": {
-    "message": "复制日志",
-    "description": "Text for the copy logs button."
-  },
-  "logsClearButton": {
-    "message": "清空日志",
-    "description": "Text for the clear logs button."
-  },
-  "logsNoLogs": {
-    "message": "暂无日志，请先进行重定向测试",
-    "description": "Message shown when there are no logs to display."
-  },
-  "choseTitle": {
-    "message": "选择重定向链接",
-    "description": "Title of the multiple matches choice page."
-  },
-  "choseHeader": {
-    "message": "选择要打开的链接",
-    "description": "Header text on the choice page."
-  },
-  "choseSubheader": {
-    "message": "以下是匹配到的重定向选项，点击任意链接即可跳转",
-    "description": "Subheader text on the choice page."
-  },
   "choseLoading": {
     "message": "正在加载链接选项...",
     "description": "Loading message on the choice page."
-  },
-  "choseRuleLabel": {
-    "message": "匹配规则",
-    "description": "Label for the matched rule."
-  },
-  "choseMatchTypeLabel": {
-    "message": "匹配类型",
-    "description": "Label for the match type."
-  },
-  "choseRuleTriggerLabel": {
-    "message": "触发规则",
-    "description": "Label for the triggering rule."
   },
   "choseMatchTypeExact": {
     "message": "精确匹配",
@@ -183,213 +35,9 @@
     "message": "包含匹配",
     "description": "Match type: Contains."
   },
-  "choseUnknownRule": {
-    "message": "未知规则",
-    "description": "Fallback text when rule info is not available on the choice page."
-  },
-  "choseEmptyStateHeader": {
-    "message": "没有找到匹配的链接",
-    "description": "Header for the empty state on the choice page."
-  },
-  "choseEmptyStateMessage": {
-    "message": "当前页面没有匹配到任何重定向规则",
-    "description": "Message for the empty state on the choice page."
-  },
-  "choseTimeoutHeader": {
-    "message": "加载超时",
-    "description": "Header for the timeout state on the choice page."
-  },
-  "choseTimeoutMessage": {
-    "message": "无法获取重定向选项，请刷新页面重试",
-    "description": "Message for the timeout state on the choice page."
-  },
-  "testResult_noMatch": {
-    "message": "没有找到匹配的规则",
-    "description": "Test result: No match found."
-  },
-  "testResult_redirect": {
-    "message": "重定向",
-    "description": "Test result: Redirecting."
-  },
-  "testResult_from": {
-    "message": "从",
-    "description": "Test result: From."
-  },
-  "testResult_to": {
-    "message": "到",
-    "description": "Test result: To."
-  },
-  "testResult_matchingRule": {
-    "message": "匹配规则",
-    "description": "Test result: Matching rule."
-  },
-  "testResult_matchingType": {
-    "message": "匹配类型",
-    "description": "Test result: Matching type."
-  },
-  "testResult_multipleMatches": {
-    "message": "多个匹配",
-    "description": "Test result: Multiple matches."
-  },
-  "testResult_currentURL": {
-    "message": "当前URL",
-    "description": "Test result: Current URL."
-  },
-  "testResult_foundNMatches": {
-    "message": "找到 $COUNT$ 个匹配的规则:",
-    "description": "Test result: Found N matches.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "testResult_rule": {
-    "message": "规则",
-    "description": "Test result: Rule."
-  },
-  "testResult_type": {
-    "message": "类型",
-    "description": "Test result: Type."
-  },
-  "testResult_cycleRedirect": {
-    "message": "循环重定向",
-    "description": "Test result: Cycle redirect."
-  },
-  "testResult_url": {
-    "message": "URL",
-    "description": "Test result: URL."
-  },
-  "testResult_limitReached": {
-    "message": "达到限制",
-    "description": "Test result: Limit reached."
-  },
-  "testResult_finalResult": {
-    "message": "最终结果",
-    "description": "Test result: Final result."
-  },
-  "testResult_finalURL": {
-    "message": "最终URL",
-    "description": "Test result: Final URL."
-  },
-  "options_getConfigError": {
-    "message": "# 获取配置失败: $ERROR$\n# 请手动输入配置或检查网络连接",
-    "description": "Error message when failing to get config.",
-    "placeholders": {
-      "error": {
-        "content": "$1"
-      }
-    }
-  },
-  "options_extEnabled": {
-    "message": "扩展已启用",
-    "description": "Notification when extension is enabled."
-  },
-  "options_extDisabled": {
-    "message": "扩展已禁用",
-    "description": "Notification when extension is disabled."
-  },
-  "options_statusUpdateFailed": {
-    "message": "状态更新失败: $ERROR$",
-    "description": "Error message when failing to update extension status.",
-    "placeholders": {
-      "error": {
-        "content": "$1"
-      }
-    }
-  },
-  "options_switchInitFailed": {
-    "message": "开关初始化失败: $ERROR$",
-    "description": "Error message when failing to initialize the switch.",
-    "placeholders": {
-      "error": {
-        "content": "$1"
-      }
-    }
-  },
-  "options_statusOn": {
-    "message": "开启",
-    "description": "Switch status text: ON."
-  },
-  "options_statusOff": {
-    "message": "关闭",
-    "description": "Switch status text: OFF."
-  },
-  "options_error_cycle": {
-    "message": "循环重定向: $LINE$",
-    "description": "Error for cyclic redirection.",
-    "placeholders": { "line": { "content": "$1" } }
-  },
-  "options_error_format": {
-    "message": "格式错误: $LINE$",
-    "description": "Error for wrong format.",
-    "placeholders": { "line": { "content": "$1" } }
-  },
-  "options_save_success": {
-    "message": "保存成功！新规则已生效，扩展程序将立即使用更新后的规则。",
-    "description": "Message on successful save."
-  },
-  "options_save_failed_header": {
-    "message": "保存失败!",
-    "description": "Header for save failure message."
-  },
-  "options_error_info": {
-    "message": "错误信息: $ERROR$",
-    "description": "Error info label.",
-    "placeholders": { "error": { "content": "$1" } }
-  },
-  "options_cycle_found_header": {
-    "message": "发现循环重定向!",
-    "description": "Header for redirection loop found message."
-  },
-  "options_enter_test_url": {
-    "message": "请输入要测试的URL",
-    "description": "Alert message to enter a test URL."
-  },
-  "options_config_rules_first": {
-    "message": "请先配置重定向规则",
-    "description": "Alert message to configure rules first."
-  },
   "options_test_error_header": {
     "message": "测试出错",
     "description": "Header for test error."
-  },
-  "options_test_error_message": {
-    "message": "测试过程中发生错误，请检查规则格式是否正确",
-    "description": "Message for test error."
-  },
-  "options_logs_cleared": {
-    "message": "日志已清空",
-    "description": "Message when logs are cleared."
-  },
-  "options_no_logs_yet": {
-    "message": "暂无日志",
-    "description": "Message when there are no logs."
-  },
-  "options_no_logs_to_copy": {
-    "message": "暂无日志可复制",
-    "description": "Message when there are no logs to copy."
-  },
-  "options_logs_copied": {
-    "message": "日志已复制到剪贴板",
-    "description": "Message when logs are copied successfully."
-  },
-  "options_copy_failed": {
-    "message": "复制失败，请手动选择复制",
-    "description": "Message when copy fails."
-  },
-  "options_copy_failed_error": {
-    "message": "复制失败: $ERROR$",
-    "description": "Message when copy fails with an error.",
-    "placeholders": { "error": { "content": "$1" } }
-  },
-  "options_error_configManagerNotLoaded": {
-    "message": "ConfigManager未加载",
-    "description": "Error message when ConfigManager is not loaded."
-  },
-  "options_error_configManagerNotLoaded_instructions": {
-    "message": "# 错误：配置管理器未加载\n# 请刷新页面重试",
-    "description": "Error message and instructions when ConfigManager fails to load."
   },
   "redEngLogNoLogs": {
     "message": "暂无日志",
@@ -443,160 +91,217 @@
       }
     }
   },
-  "editorToggleComment": {
-    "message": "# 注释切换",
-    "description": "Toolbar button to toggle comment on selected lines."
-  },
-  "editorShortcutHint": {
-    "message": "Ctrl+/ 切换注释 · Ctrl+S 保存",
-    "description": "Hint showing keyboard shortcuts for the editor."
-  },
-  "statsTotal": {
-    "message": "共 $COUNT$ 行",
-    "description": "Total line count in rule stats.",
-    "placeholders": { "count": { "content": "$1" } }
-  },
-  "statsValid": {
-    "message": "有效 $COUNT$",
-    "description": "Valid rule count in stats.",
-    "placeholders": { "count": { "content": "$1" } }
-  },
-  "statsComment": {
-    "message": "注释 $COUNT$",
-    "description": "Comment line count in stats.",
-    "placeholders": { "count": { "content": "$1" } }
-  },
-  "statsError": {
-    "message": "异常 $COUNT$",
-    "description": "Error/malformed line count in stats.",
-    "placeholders": { "count": { "content": "$1" } }
-  },
-  "testModeSingle": {
-    "message": "单条测试",
-    "description": "Button label for single URL test mode."
-  },
-  "testModeBatch": {
-    "message": "批量测试",
-    "description": "Button label for batch URL test mode."
-  },
-  "batchTestUrlLabel": {
-    "message": "批量测试URL",
-    "description": "Label for batch test URL textarea."
-  },
-  "batchTestPlaceholder": {
-    "message": "每行输入一个URL，例如：\nhttps://example.com/page1\nhttps://example.com/page2",
-    "description": "Placeholder for batch test URL textarea."
-  },
-  "batchTestButton": {
-    "message": "批量测试",
-    "description": "Text for the batch test button."
-  },
-  "batchTotal": {
-    "message": "共 $COUNT$ 条",
-    "description": "Total URL count in batch results.",
-    "placeholders": { "count": { "content": "$1" } }
-  },
-  "batchMatched": {
-    "message": "匹配 $COUNT$",
-    "description": "Matched URL count in batch results.",
-    "placeholders": { "count": { "content": "$1" } }
-  },
-  "batchNoMatch": {
-    "message": "无匹配 $COUNT$",
-    "description": "No-match URL count in batch results.",
-    "placeholders": { "count": { "content": "$1" } }
-  },
-  "batchErrors": {
-    "message": "错误 $COUNT$",
-    "description": "Error count in batch results.",
-    "placeholders": { "count": { "content": "$1" } }
-  },
-  "batchNoMatchLabel": {
-    "message": "无匹配",
-    "description": "Label shown when a URL has no match in batch mode."
-  },
-  "redEngLogSmartProtocolStart": { "message": "自动添加协议处理开始" },
-  "redEngLogProtocolExists": { "message": "模式已包含协议，直接返回" },
-  "redEngLogLocalFile": { "message": "明确本地文件模式处理" },
-  "redEngLogWebLocalFile": { "message": "网络/本地文件模式处理" },
-  "redEngLogDomainPort": { "message": "端口号域名模式处理" },
-  "redEngLogDomainPath": { "message": "域名路径模式处理" },
-  "redEngLogNormalDomain": { "message": "普通域名模式处理" },
-  "redEngLogSimpleDomain": { "message": "简单域名模式处理" },
-  "redEngLogOtherCase": { "message": "其他情况，保持原样" },
-  "redEngLogParseTemplate": { "message": "解析URL模板" },
-  "redEngLogTemplateReplaceStart": { "message": "开始模板替换" },
-  "redEngLogNoPlaceholder": { "message": "模板无占位符，直接返回" },
-  "redEngLogUrlNormalized": {
-    "message": "URL标准化: $1 -> $2",
-    "placeholders": {
-      "1": { "content": "$1" },
-      "2": { "content": "$2" }
-    }
-  },
-  "redEngLogTemplateUrlNoProtocol": { "message": "模板替换：URL无协议，尝试添加协议进行匹配" },
-  "redEngLogTemplateHttpSuccess": { "message": "模板替换：添加http://协议后匹配成功" },
-  "redEngLogTemplateHttpsSuccess": { "message": "模板替换：添加https://协议后匹配成功" },
-  "redEngLogUrlNoMatchTemplate": { "message": "URL不匹配模式，无法进行模板替换" },
-  "redEngLogRegexMatchSuccess": { "message": "正则匹配成功" },
-  "redEngLogReplacingPlaceholder": { "message": "替换占位符" },
-  "redEngLogPlaceholderIndexOOB": { "message": "占位符索引超出范围" },
-  "redEngLogTemplateReplaceDone": { "message": "模板替换完成" },
-  "redEngLogTemplateReplaceError": { "message": "模板替换过程中发生错误" },
-  "redEngLogTargetUrlHasProtocol": { "message": "目标URL已包含协议" },
-  "redEngLogTargetUrlRelative": { "message": "目标URL是相对路径，保持原样" },
-  "redEngLogTargetUrlNormalized": { "message": "目标URL标准化" },
-  "redEngLogUrlNoProtocol": { "message": "URL无协议，尝试添加协议进行匹配" },
-  "redEngLogHttpMatchSuccess": { "message": "添加http://协议后匹配成功" },
-  "redEngLogHttpsMatchSuccess": { "message": "添加https://协议后匹配成功" },
-  "redEngLogUrlMatchTest": { "message": "URL匹配测试" },
-  "redEngLogRegexError": {
-    "message": "正则表达式错误: $1",
-    "placeholders": { "1": { "content": "$1" } }
-  },
-  "redEngLogUrlExtractStart": { "message": "开始URL提取" },
-  "redEngLogRemoveExactPrefix": { "message": "移除精确匹配前缀: $1" },
-  "redEngLogRemoveStartPrefix": { "message": "移除开头匹配前缀: $1" },
-  "redEngLogRemoveWildcardPrefix": { "message": "移除通配符前缀: $1" },
-  "redEngLogRemoveWildcardSuffix": { "message": "移除通配符后缀: $1" },
-  "redEngLogRemoveEndSuffix": { "message": "移除结尾匹配后缀: $1" },
-  "redEngLogEscapedPattern": { "message": "转义后的模式: $1" },
-  "redEngLogExtractRegex": { "message": "提取正则表达式: $1" },
-  "redEngLogRawExtractResult": { "message": "原始提取结果: $1" },
-  "redEngLogExtractDecodeSuccess": { "message": "成功提取并解码URL: $1" },
-  "redEngLogUrlDecodeFail": { "message": "URL解码失败，使用原始字符串: $1" },
-  "redEngLogUrlExtractFail": { "message": "未能从URL中提取内容" },
-  "redEngLogUrlExtractError": { "message": "URL提取过程中发生错误" },
-  "redEngLogFindRedirectStart": { "message": "开始查找重定向匹配" },
-  "redEngLogTestRule": {
-    "message": "测试规则 $1/$2",
-    "placeholders": {
-      "1": { "content": "$1" },
-      "2": { "content": "$2" }
-    }
-  },
   "redEngLogRuleMatchSuccess": { "message": "规则匹配成功" },
-  "redEngLogTargetUrlEmpty": { "message": "目标URL为空，尝试URL提取" },
-  "redEngLogUrlExtractSuccess": { "message": "URL提取成功" },
   "redEngLogUrlExtractInvalid": { "message": "未能提取到有效URL，跳过规则" },
-  "redEngLogTemplateReplaceSuccess": { "message": "模板替换成功" },
-  "redEngLogTemplateReplaceFail": { "message": "模板替换失败，使用标准化的原始目标URL" },
-  "redEngLogAddRedirectTarget": { "message": "添加重定向目标" },
   "redEngLogDuplicateTarget": { "message": "重复的重定向目标，跳过" },
-  "redEngLogRuleNoMatch": { "message": "规则不匹配" },
-  "redEngLogFindRedirectDone": { "message": "重定向匹配完成" },
   "redEngLogChainTestStart": { "message": "开始测试重定向链" },
-  "redEngLogParseRulesDone": { "message": "解析规则完成" },
-  "redEngLogChainTrackStart": { "message": "开始重定向链追踪" },
-  "redEngLogRedirectStep": {
-    "message": "重定向步骤 $1",
-    "placeholders": { "1": { "content": "$1" } }
-  },
   "redEngLogCycleDetected": { "message": "检测到循环重定向" },
   "redEngLogUrlVisited": { "message": "添加URL到访问记录" },
   "redEngLogChainEnded": { "message": "重定向链结束" },
   "redEngLogSingleRuleMatch": { "message": "单个规则匹配" },
   "redEngLogMultiRuleMatch": { "message": "多个规则匹配" },
   "redEngLogMaxRedirectsReached": { "message": "达到最大重定向次数限制" },
-  "redEngLogChainTestDone": { "message": "重定向链测试完成" }
-} 
+  "redirectEnabledTitle": {"message": "AutoRedirect · 自动跳转已开启"},
+  "redirectPausedTitle": {"message": "AutoRedirect · 自动跳转已暂停"},
+  "choiceManage": {"message": "管理规则"},
+  "choiceSource": {"message": "来源网址"},
+  "choiceOnce": {"message": "仅本次访问原址"},
+  "choiceTitle": {"message": "选择目标"},
+  "choiceDescription": {"message": "这些规则匹配了同一网址。选择一个目标在当前标签页打开。"},
+  "choiceDetails": {"message": "完整网址与命中规则"},
+  "choiceLine": {"message": "第 $V1$ 行", "placeholders": {"v1": {"content": "$1"}}},
+  "choiceUnsupported": {"message": "此协议仅支持模拟"},
+  "choiceStopped": {"message": "本次跳转已停止"},
+  "choiceRepeated": {"message": "检测到循环。继续跳转会再次访问相同的网址。"},
+  "choiceLimit": {"message": "已自动跳转 5 次，未执行下一步。请检查命中规则。"},
+  "choiceBlockedStep": {"message": "未执行"},
+  "choiceExpired": {"message": "本次选择已失效"},
+  "choiceExpiredHint": {"message": "链接可能已经过期，或自动跳转设置已更改。请检查规则或重新访问原网址。"},
+  "choiceRetry": {"message": "重试"},
+  "choiceUnavailable": {"message": "暂时无法读取这次跳转。请重试或检查规则。"},
+  "choiceFailed": {"message": "未能打开网址，请重新选择或检查规则。"},
+  "choiceOpening": {"message": "正在打开…"},
+  "ui_help": {"message": "帮助"},
+  "ui_auto": {"message": "自动跳转"},
+  "ui_save": {"message": "保存"},
+  "ui_apply": {"message": "保存并应用"},
+  "ui_workspace": {"message": "工作区"},
+  "ui_rules": {"message": "规则"},
+  "ui_test": {"message": "测试草稿"},
+  "ui_templates": {"message": "模板"},
+  "ui_comment": {"message": "注释"},
+  "ui_restore": {"message": "还原"},
+  "ui_previous": {"message": "上一版"},
+  "ui_return": {"message": "返回结果"},
+  "ui_placeholder": {"message": "在此粘贴规则，每行一条"},
+  "ui_start": {"message": "添加第一条规则"},
+  "ui_startHint": {"message": "插入示例，或填写两个网址生成规则。测试草稿无需保存，也不会打开网页。"},
+  "ui_example": {"message": "插入域名迁移示例"},
+  "ui_blank": {"message": "从空白开始"},
+  "ui_simulation": {"message": "仅模拟，不会打开网页"},
+  "ui_single": {"message": "单条"},
+  "ui_batch": {"message": "批量"},
+  "ui_examples": {"message": "载入示例网址"},
+  "ui_testUrl": {"message": "输入要测试的网址"},
+  "ui_run": {"message": "测试"},
+  "ui_batchHint": {"message": "每行输入一个网址"},
+  "ui_runBatch": {"message": "批量测试"},
+  "ui_before": {"message": "检查跳转结果"},
+  "ui_beforeHint": {"message": "输入网址，使用当前草稿检查跳转，无需先保存。"},
+  "ui_cancel": {"message": "取消"},
+  "ui_position": {"message": "行 $V1$，列 $V2$", "placeholders": {"v1": {"content": "$1"}, "v2": {"content": "$2"}}},
+  "ui_ruleCount": {"message": "$V1$ 条规则 · $V2$ 行注释", "placeholders": {"v1": {"content": "$1"}, "v2": {"content": "$2"}}},
+  "ui_issues": {"message": "$V1$ 处错误 · $V2$ 处警告", "placeholders": {"v1": {"content": "$1"}, "v2": {"content": "$2"}}},
+  "ui_line": {"message": "第 $V1$ 行", "placeholders": {"v1": {"content": "$1"}}},
+  "ui_missingSeparator": {"message": "缺少 ####，请补全或注释此行"},
+  "ui_emptySource": {"message": "请输入来源网址或匹配模式"},
+  "ui_invalidPattern": {"message": "无法解析匹配模式"},
+  "ui_extraSeparator": {"message": "多余分隔符后的内容将被忽略"},
+  "ui_placeholderRange": {"message": "占位符超出捕获范围"},
+  "ui_broadPattern": {"message": "此模式可能匹配所有网址"},
+  "ui_duplicateTarget": {"message": "重复的来源和目标，跳转时会合并"},
+  "ui_level": {"message": "日志级别"},
+  "ui_copied": {"message": "已复制"},
+  "ui_cannotCopy": {"message": "复制失败，请允许访问剪贴板后重试"},
+  "ui_copy": {"message": "复制脱敏日志"},
+  "ui_full": {"message": "复制完整日志"},
+  "ui_privacy": {"message": "完整日志可能包含凭据、查询参数和本地路径。确认将这些内容复制到剪贴板？"},
+  "ui_clear": {"message": "清除"},
+  "ui_noLogs": {"message": "没有符合条件的日志"},
+  "ui_logs": {"message": "测试日志"},
+  "ui_hit": {"message": "命中第 $V1$ 行", "placeholders": {"v1": {"content": "$1"}}},
+  "ui_captures": {"message": "捕获内容"},
+  "ui_blocked": {"message": "未执行"},
+  "ui_unsupported": {"message": "该协议仅支持模拟"},
+  "ui_redirected": {"message": "将跳转到"},
+  "ui_unmatched": {"message": "未命中"},
+  "ui_multiple": {"message": "待选择"},
+  "ui_cycle": {"message": "循环"},
+  "ui_limit": {"message": "超限"},
+  "ui_error": {"message": "错误"},
+  "ui_multipleHint": {"message": "命中多个目标，实际访问时可选择。"},
+  "ui_cycleHint": {"message": "下一步将重复访问已走过的网址，已停止。"},
+  "ui_limitHint": {"message": "已完成 5 次自动跳转，未执行下一步。"},
+  "ui_errorHint": {"message": "请检查测试网址后重试。"},
+  "ui_retry": {"message": "重试"},
+  "ui_stale": {"message": "结果已过期，请重新测试。"},
+  "ui_skipped": {"message": "模拟已跳过错误行 $V1$", "placeholders": {"v1": {"content": "$1"}}},
+  "ui_total": {"message": "共 $V1$ 条", "placeholders": {"v1": {"content": "$1"}}},
+  "ui_replaceInputs": {"message": "这将替换单条和批量测试的输入，规则草稿会保留。"},
+  "ui_saving": {"message": "正在保存…"},
+  "ui_unknown": {"message": "生效待确认"},
+  "ui_unavailable": {"message": "配置状态未知"},
+  "ui_loading": {"message": "正在读取…"},
+  "ui_dirty": {"message": "草稿未保存"},
+  "ui_active": {"message": "已应用 $V1$ 条", "placeholders": {"v1": {"content": "$1"}}},
+  "ui_paused": {"message": "已暂停 · 已保存 $V1$ 条", "placeholders": {"v1": {"content": "$1"}}},
+  "ui_lineChanged": {"message": "规则已改变，请检查当前版本。"},
+  "ui_other": {"message": "其他窗口已保存新版本，当前草稿已保留。"},
+  "ui_compare": {"message": "比较版本"},
+  "ui_savedPaused": {"message": "已保存 $V1$ 条规则，自动跳转仍暂停。", "placeholders": {"v1": {"content": "$1"}}},
+  "ui_savedOnePaused": {"message": "已保存 1 条规则，自动跳转仍暂停。"},
+  "ui_readFailure": {"message": "无法读取原配置，已保留草稿。请重试。"},
+  "ui_verify": {"message": "重新确认"},
+  "ui_notSaved": {"message": "未保存，草稿已保留。"},
+  "ui_enabledChanged": {"message": "自动跳转状态已改变，草稿未保存。请核对开关后再保存。"},
+  "ui_notApplied": {"message": "已写入，后台尚未确认生效。"},
+  "ui_invalid": {"message": "请先修复或注释错误行，已应用版本保持不变。"},
+  "ui_backupFailed": {"message": "可以重试，或在存储空间不足时选择不保留上一版。此操作也会移除已有备份。"},
+  "ui_discardBackup": {"message": "保存且不保留备份"},
+  "ui_removeAll": {"message": "停用所有规则？"},
+  "ui_removeHint": {"message": "保存后将没有可用规则。自动跳转开关保持不变，默认保留上一版用于恢复。"},
+  "ui_confirmSave": {"message": "确认保存"},
+  "ui_removed": {"message": "已清除上一版。"},
+  "ui_checkSettings": {"message": "设置未确认，请核对当前状态。"},
+  "ui_same": {"message": "没有行差异"},
+  "ui_compareHint": {"message": "减号是当前保存版本，加号是你的草稿。保留草稿后需再次保存才能覆盖新版本。"},
+  "ui_loadSaved": {"message": "载入已保存版本"},
+  "ui_keepDraft": {"message": "保留草稿"},
+  "ui_lose": {"message": "这将丢弃当前未保存的修改。"},
+  "ui_compareBackup": {"message": "当前 $V1$ 条（−），上一版 $V2$ 条（+）。备份时间 $V3$。载入后需要手动保存。", "placeholders": {"v1": {"content": "$1"}, "v2": {"content": "$2"}, "v3": {"content": "$3"}}},
+  "ui_deleteBackup": {"message": "清除备份"},
+  "ui_permanent": {"message": "清除后无法恢复上一版，当前规则不会改变。"},
+  "ui_loadBackup": {"message": "载入草稿"},
+  "ui_migration": {"message": "域名迁移"},
+  "ui_environment": {"message": "切换环境"},
+  "ui_unwrap": {"message": "中转链接"},
+  "ui_templateHint": {"message": "选择一条规则追加到草稿末尾。示例包含一个应命中和一个不应命中的网址。"},
+  "ui_syntax": {"message": "每行一条，来源和目标之间用 #### 分隔。用 = 精确匹配、^ 匹配开头、* 捕获内容，目标用 {1} 引用第一段。"},
+  "ui_keys": {"message": "按 $V1$ 保存，按 $V2$ 切换选中行的注释。", "placeholders": {"v1": {"content": "$1"}, "v2": {"content": "$2"}}},
+  "ui_migrationNote": {"message": "新安装默认暂停。旧版已保存的规则和开关会保留。清空后不再自动下载示例。"},
+  "ui_filesAllowed": {"message": "已允许访问文件网址。"},
+  "ui_filesDenied": {"message": "文件网址访问未开启。可在 Chrome 扩展程序的详情中开启“允许访问文件网址”。"},
+  "ui_progress": {"message": "测试中 $V1$ / $V2$", "placeholders": {"v1": {"content": "$1"}, "v2": {"content": "$2"}}},
+  "ui_simBrief": {"message": "仅模拟，不打开网页"},
+  "ui_loadSamples": {"message": "载入示例网址"},
+  "ui_match": {"message": "匹配规则"},
+  "ui_draftCount": {"message": "草稿 $V1$ 条 · 未保存", "placeholders": {"v1": {"content": "$1"}}},
+  "ui_checking": {"message": "正在核对配置…"},
+  "ui_savedLocal": {"message": "已保存到本地"},
+  "ui_waitSave": {"message": "配置核对中，本次未保存。核对完成后请再保存。"},
+  "ui_inputLine": {"message": "输入行"},
+  "ui_inputNumber": {"message": "输入第 $V1$ 行", "placeholders": {"v1": {"content": "$1"}}},
+  "ui_result": {"message": "结果"},
+  "ui_sourceUrl": {"message": "测试网址"},
+  "ui_target": {"message": "目标"},
+  "ui_editLine": {"message": "修改第 $V1$ 行", "placeholders": {"v1": {"content": "$1"}}},
+  "ui_editUrl": {"message": "返回修改"},
+  "ui_invalidUrl": {"message": "网址无效"},
+  "ui_targetHint": {"message": "目标网址无效，请检查命中的规则。"},
+  "ui_executionHint": {"message": "测试未完成，请重试。"},
+  "ui_simulationOnly": {"message": "仅模拟"},
+  "ui_batch_redirected": {"message": "跳转"},
+  "ui_batch_multiple": {"message": "待选择"},
+  "ui_batch_limit": {"message": "超限"},
+  "ui_batch_unmatched": {"message": "未命中"},
+  "ui_batch_cycle": {"message": "循环"},
+  "ui_batch_error": {"message": "错误"},
+  "ui_fileTimestamp": {"message": "文件跳转会更新参数 t。这里显示原目标，后续匹配使用测试时的时间戳。"},
+  "ui_lessonEnd": {"message": "结束引导"},
+  "ui_tryOwn": {"message": "换成自己的网址"},
+  "ui_explain_migration": {"message": "* 取出路径和查询参数，{1} 将它们放回新网址。点击「批量测试」，第一条应跳转，第二条应保持原址。"},
+  "ui_explain_environment": {"message": "* 取出原网址的路径，{1} 将它放到测试站。点击「批量测试」，只有第一条应跳到测试站。"},
+  "ui_explain_unwrap": {"message": "目标留空，提取并解码 target= 后的网址。点击「批量测试」，只有第一条应跳转。"},
+  "ui_lessonPass": {"message": "结果符合预期。第一条跳转，第二条保持原址。"},
+  "ui_lessonNext": {"message": "换成自己的规则和测试网址，重新测试后再保存。暂停时需手动开启自动跳转。"},
+  "ui_lessonDifferent": {"message": "结果与示例不符"},
+  "ui_lessonReview": {"message": "两个网址的结果都符合预期，请再核对实际执行的规则。"},
+  "ui_lessonCompare": {"message": "展开结果查看命中行，检查其他规则是否也匹配，或有规则被跳过。"},
+  "ui_replay": {"message": "重看示例"},
+  "ui_replayHint": {"message": "单独试运行域名迁移示例。不会访问网页，也不会改动你的规则、测试内容或开关。"},
+  "ui_replayNext": {"message": "如需在草稿中练习，关闭示例后，选择「模板」中的「域名迁移」。"},
+  "ui_backHelp": {"message": "返回帮助"},
+  "ui_quickStart": {"message": "快速上手"},
+  "ui_ruleSyntax": {"message": "规则语法"},
+  "ui_notWorking": {"message": "测试成功却不跳转"},
+  "ui_filesHelp": {"message": "检查文件权限"},
+  "ui_checkHelp": {"message": "如何确认规则生效"},
+  "ui_saveHelp": {"message": "保存与开启"},
+  "ui_loopHelp": {"message": "排查循环与超限"},
+  "ui_multipleHelp": {"message": "为什么有多个目标？"},
+  "ui_unmatchedHelp": {"message": "为什么未命中？"},
+  "ui_later": {"message": "稍后"},
+  "ui_enableOne": {"message": "开启全部 1 条已保存规则"},
+  "ui_enableAll": {"message": "开启全部 $V1$ 条已保存规则", "placeholders": {"v1": {"content": "$1"}}},
+  "ui_verifyVisit": {"message": "自动跳转已开启。请在新标签页访问原网址，核对目标。"},
+  "ui_checkCurrent": {"message": "已保存的配置刚刚发生变化。请先核对最新规则和开关。"},
+  "ui_generatorTitle": {"message": "只改一个网址"},
+  "ui_generatorHint": {"message": "完整匹配原网址，包括查询参数。匹配时不区分大小写。"},
+  "ui_generatorSource": {"message": "原网址"},
+  "ui_generatorTarget": {"message": "目标网址"},
+  "ui_generatorPreview": {"message": "规则预览"},
+  "ui_generatorEmpty": {"message": "填写两个网址后，这里会显示规范化的规则。"},
+  "ui_generatorInsert": {"message": "插入到草稿"},
+  "ui_generatorUrl": {"message": "请填写完整的 http:// 或 https:// 网址，不含用户名和密码。"},
+  "ui_generatorOneLine": {"message": "每个输入框只填一个网址，不要换行或加入 ####。"},
+  "ui_generatorSourcePattern": {"message": "原网址不能含通配符 * 或 # 片段。"},
+  "ui_generatorPlaceholder": {"message": "目标网址不能含 {1} 等占位符。"},
+  "ui_generatorSame": {"message": "请更换目标网址。只改 # 后的片段也会触发循环保护。"},
+  "ui_generatorErrorLine": {"message": "请先修复或注释草稿中第 $V1$ 行的错误。", "placeholders": {"v1": {"content": "$1"}}},
+  "ui_generatorDuplicate": {"message": "草稿中第 $V1$ 行已将原网址指向同一目标。", "placeholders": {"v1": {"content": "$1"}}},
+  "ui_generatorConflict": {"message": "与草稿中第 $V1$ 行冲突，可能跳到多个目标。请先检查该行。", "placeholders": {"v1": {"content": "$1"}}},
+  "ui_generatorChain": {"message": "目标网址还会命中第 $V1$ 行。请先检查该行或修改目标网址。", "placeholders": {"v1": {"content": "$1"}}},
+  "ui_generatorLoop": {"message": "这条规则会形成循环。请检查目标网址和现有规则。"},
+  "ui_generatorCheck": {"message": "无法确认会直接跳到目标网址，请检查网址和现有规则。"},
+  "ui_generatorReady": {"message": "已用当前草稿核对，只需一次跳转。插入后仍需手动保存。"}
+}

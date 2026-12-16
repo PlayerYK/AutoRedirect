@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 globalThis.chrome ??= { i18n: { getMessage: () => "" } };
-const { Logger, testRedirectChain } = require("../src/script/redirect-engine.js");
+const { analyzeRules, simulate } = require("../src/script/redirect-engine.js");
 
 // Both example files must produce the same redirects. Keep each pair of labels with its inputs and expected result.
 function makeTestCases(t) {
@@ -18,12 +18,18 @@ function makeTestCases(t) {
           expected: "https://www.example.com"
         },
         {
-          name: t("Exact match failure - localhost:3001 (should not match)", "精确匹配失败 - localhost:3001（不应匹配）"),
+          name: t(
+            "Exact match failure - localhost:3001 (should not match)",
+            "精确匹配失败 - localhost:3001（不应匹配）"
+          ),
           input: "http://localhost:3001",
           expected: null
         },
         {
-          name: t("Exact match failure - mylocalhost:3000 (should not match)", "精确匹配失败 - mylocalhost:3000（不应匹配）"),
+          name: t(
+            "Exact match failure - mylocalhost:3000 (should not match)",
+            "精确匹配失败 - mylocalhost:3000（不应匹配）"
+          ),
           input: "http://mylocalhost:3000",
           expected: null
         }
@@ -81,6 +87,16 @@ function makeTestCases(t) {
           name: t("Basic domain replacement - old-domain.com/aaa", "基础域名替换 - old-domain.com/aaa"),
           input: "https://old-domain.com/aaa",
           expected: "https://new-domain.com/aaa"
+        },
+        {
+          name: t("Web requests preserve the query but omit the fragment", "网页请求保留查询参数，忽略网址片段"),
+          input: "https://old-domain.com/docs?lang=zh#start",
+          expected: "https://new-domain.com/docs?lang=zh"
+        },
+        {
+          name: t("A link inside the search query does not match the prefix", "查询中出现旧网址不触发前缀规则"),
+          input: "https://search.example.org/?q=https://old-domain.com/docs",
+          expected: null
         },
         {
           name: t("Complex path rewriting - example.com", "复杂路径重写 - example.com"),
@@ -174,7 +190,10 @@ function makeTestCases(t) {
           expected: "https://www.example.com/popup/"
         },
         {
-          name: t("ChromeStore project file redirection - placeholder {2} test", "ChromeStore项目文件重定向 - 占位符{2}测试"),
+          name: t(
+            "ChromeStore project file redirection - placeholder {2} test",
+            "ChromeStore项目文件重定向 - 占位符{2}测试"
+          ),
           input: "file:///Users/test/dev/ChromeStore/localfile/settings.html",
           expected: "https://www.example.com/settings/"
         }
@@ -234,7 +253,10 @@ function makeTestCases(t) {
           expected: [...searchTargets]
         },
         {
-          name: t("Multiple rule matching - ^search.localhost (prefix match)", "多规则匹配 - ^search.localhost（开头匹配）"),
+          name: t(
+            "Multiple rule matching - ^search.localhost (prefix match)",
+            "多规则匹配 - ^search.localhost（开头匹配）"
+          ),
           input: "http://search.localhost",
           expected: [...searchTargets]
         },
@@ -244,12 +266,18 @@ function makeTestCases(t) {
           expected: [...searchTargets]
         },
         {
-          name: t("Avoid accidental trigger - research.com (should not match)", "避免意外触发 - research.com（不应匹配）"),
+          name: t(
+            "Avoid accidental trigger - research.com (should not match)",
+            "避免意外触发 - research.com（不应匹配）"
+          ),
           input: "https://research.com/search-results",
           expected: null
         },
         {
-          name: t("Avoid accidental trigger - searchengine (should not match)", "避免意外触发 - searchengine（不应匹配）"),
+          name: t(
+            "Avoid accidental trigger - searchengine (should not match)",
+            "避免意外触发 - searchengine（不应匹配）"
+          ),
           input: "https://example.com/searchengine/docs",
           expected: null
         }
@@ -286,6 +314,40 @@ function makeTestCases(t) {
       ]
     },
     {
+      category: t("Literal URLs and compatibility", "字面匹配和兼容性"),
+      tests: [
+        {
+          name: t("A host separator is a literal dot", "域名点号按字面匹配"),
+          input: "https://old-domainXcom/docs",
+          expected: null
+        },
+        {
+          name: t("A query marker is a literal question mark", "查询参数问号按字面匹配"),
+          input: "https://old.example/path?value=foo",
+          expected: "https://new.example/found"
+        },
+        {
+          name: t("Missing query marker does not match", "缺少查询问号时不命中"),
+          input: "https://old.example/pathvalue=foo",
+          expected: null
+        },
+        {
+          name: t(
+            "Equivalent relative and absolute targets give one result",
+            "相对地址与绝对地址指向同一目标时直接跳转"
+          ),
+          input: "https://routes.example/start",
+          first: "/finish",
+          expected: "https://routes.example/finish"
+        },
+        {
+          name: t("Explicit file pattern sends only the requested capture", "明确文件协议时只传递指定的捕获"),
+          input: "file:///Users/name/autoredirect-demo/index.html",
+          expected: "https://preview.example/index"
+        }
+      ]
+    },
+    {
       category: t("Edge Cases and Negative Tests", "边界情况和负面测试"),
       tests: [
         {
@@ -309,33 +371,83 @@ function makeTestCases(t) {
           expected: null
         }
       ]
+    },
+    {
+      category: t("Legacy HTML path", "旧版 HTML 路径"),
+      practiceRule: "=docs/*.html####https://new.example/{2}",
+      tests: [
+        {
+          name: t("Preserve repeated directories", "保留同名子目录"),
+          input: "https://old.example/docs/a/docs/b.html",
+          expected: "https://new.example/a/docs/b"
+        },
+        {
+          name: t("Ignore paths inside a query", "查询参数中的路径不命中"),
+          input: "https://other.example/?url=/docs/a/docs/b.html",
+          expected: null
+        }
+      ]
+    },
+    {
+      category: t("First rule · Domain migration", "首条规则 · 域名迁移"),
+      practiceRule: "=https://old.example.com/*####https://new.example.com/{1}",
+      tests: [
+        {
+          name: t("Keep the path and query", "保留路径和查询参数"),
+          input: "https://old.example.com/docs/start?lang=zh",
+          expected: "https://new.example.com/docs/start?lang=zh"
+        },
+        {
+          name: t("Leave the other host unchanged", "其他域名保持原址"),
+          input: "https://other.example.com/docs/start",
+          expected: null
+        }
+      ]
+    },
+    {
+      category: t("Redirect a single URL", "只改一个网址"),
+      practiceRule: "=https://app.example.com/start####https://app.example.com/welcome",
+      tests: [
+        {
+          name: t("Redirect the exact URL", "完整网址命中"),
+          input: "https://app.example.com/start",
+          expected: "https://app.example.com/welcome"
+        },
+        {
+          name: t("An extra query prevents a match", "多出查询参数时不命中"),
+          input: "https://app.example.com/start?mode=preview",
+          expected: null
+        }
+      ]
     }
   ];
 }
 
-function createSuite(locale) {
+function createSuite(locale, otherLocale) {
   const t = (en, zh) => (locale === "zh-CN" ? zh : en);
   const configTestCases = makeTestCases(t);
   const filename = `example_config.${locale}.txt`;
 
-  function runSingleTest({ input, expected }, configContent) {
+  function runSingleTest({ input, expected, first = expected }, configContent) {
     try {
-      const [step] = testRedirectChain(input, configContent, 1);
-      if (!step || step.type === "final") {
+      const rules = Array.isArray(configContent) ? configContent : analyzeRules(configContent).rules;
+      const { steps, status } = simulate(input, rules);
+      const [step] = steps;
+      if (status === "unmatched") {
         return {
           success: expected === null,
           result: null,
           message: step?.message ?? t("No redirect result", "没有重定向结果")
         };
       }
-      if (step.type === "single") {
+      if (status === "redirected") {
         return {
-          success: step.targetUrl === expected,
-          result: step.targetUrl,
+          success: step.targetUrl === first && steps.at(-1).url === expected,
+          result: steps.at(-1).url,
           message: t(`Matched rule: ${step.pattern}`, `匹配规则: ${step.pattern}`)
         };
       }
-      if (step.type === "multiple") {
+      if (status === "multiple" && step.type === "multiple") {
         const result = step.matches.map(match => match.url);
         if (!Array.isArray(expected)) {
           const message = t(
@@ -344,36 +456,56 @@ function createSuite(locale) {
           );
           return { success: false, result, message, isMultiple: true };
         }
-        const success = expected.every(url => result.includes(url)) && result.every(url => expected.includes(url));
+        const success = result.length === expected.length && expected.every((url, i) => result[i] === url);
         const message = t(`Found ${result.length} matching rules`, `找到 ${result.length} 个匹配规则`);
         return { success, result, message, isMultiple: true };
       }
       return { success: false, result: null, message: t("Unknown redirect type", "未知的重定向类型") };
     } catch (error) {
-      return { success: false, result: null, message: `${t("Test execution error", "测试执行错误")}: ${error.message}` };
+      return {
+        success: false,
+        result: null,
+        message: `${t("Test execution error", "测试执行错误")}: ${error.message}`
+      };
     }
   }
 
   function runAllTests({ quiet = false } = {}) {
-    let config;
+    let rules;
     try {
-      config = fs.readFileSync(path.join(__dirname, filename), "utf8");
+      const text = fs.readFileSync(path.join(__dirname, filename), "utf8");
+      const analysis = analyzeRules(text);
+      rules = analysis.rules;
+      if (analysis.diagnostics.length) throw new Error(JSON.stringify(analysis.diagnostics));
+      // Legacy clients may fetch these files. Practice rules must stay inactive.
+      const lines = text.split(/\r?\n/);
+      for (const { practiceRule } of configTestCases) {
+        if (!practiceRule) continue;
+        if (!lines.includes("# " + practiceRule) || rules.some(rule => rule.originalRule === practiceRule)) {
+          throw new Error(t("Expected a commented practice rule", "练习规则应以注释保留") + " · " + practiceRule);
+        }
+      }
+      if (otherLocale) {
+        const other = fs.readFileSync(path.join(__dirname, `example_config.${otherLocale}.txt`), "utf8");
+        const peer = analyzeRules(other).rules;
+        if (peer.length !== rules.length || peer.some((rule, i) => rule.originalRule !== rules[i].originalRule)) {
+          throw new Error(t("Example rules differ between languages", "两种语言的示例规则或顺序不一致"));
+        }
+      }
     } catch (error) {
       console.error(`${t("Unable to load", "无法加载")} ${filename}: ${error.message}`);
       return { passed: 0, failed: 1, total: 0, error: error.message };
     }
 
     if (!quiet) {
-      const lines = config.trimEnd().split("\n");
-      const rules = lines.filter(line => line.trim() && !line.trim().startsWith("#"));
       console.log(`AutoRedirect · ${filename} · ${t("Rule lines", "规则行数")}: ${rules.length}`);
     }
 
     const results = [];
-    for (const { category, tests } of configTestCases) {
+    for (const { category, tests, practiceRule } of configTestCases) {
       if (!quiet) console.log(`\n📂 ${category}`);
       for (const test of tests) {
-        const { success, result: actual, message } = runSingleTest(test, config);
+        const { success, result: actual, message } = runSingleTest(test, practiceRule ?? rules);
         results.push({ category, ...test, actual, success, message });
         if (quiet) continue;
 
@@ -408,8 +540,6 @@ function createSuite(locale) {
       return;
     }
 
-    // Each case checks only the first step, so hitting the one-step limit is expected.
-    Logger.setLevel(Logger.LEVELS.ERROR);
     const quiet = args.includes("--quiet") || args.includes("-q");
     if (runAllTests({ quiet }).failed) process.exitCode = 1;
   }

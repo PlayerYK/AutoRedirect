@@ -1,13 +1,16 @@
 {
   "name": "auto-redirect",
-  "version": "0.2.19",
+  "version": "0.2.29",
   "description": "URL重定向工具 - Chrome扩展",
   "main": "build.js",
   "scripts": {
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
-    "test": "node test/test_config_rules.zh-CN.js && node test/test_config_rules.en.js && node test/test_utils.js",
+    "test": "node test/test_config_rules.zh-CN.js && node test/test_config_rules.en.js && node test/test_utils.js && node test/test_engine.js && node test/test_configuration.js && node test/test_navigation.js",
+    "test:docs": "npm run docs:build && node test/test_docs.js",
+    "test:upgrade": "node test/test_upgrade.js",
+    "test:browser": "node test/test_browser.js && node test/test_files.js && node test/test_workspace.js && node test/test_editor.js && node test/test_onboarding.js && node test/test_generator.js",
     "test:zh": "node test/test_config_rules.zh-CN.js",
     "test:en": "node test/test_config_rules.en.js",
     "build": "node build.js",

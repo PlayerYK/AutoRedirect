@@ -1,5 +1,7 @@
 # AutoRedirect 规则示例
 # 每行一条规则。注释单独占一行，以 # 开头。
+# 初次安装默认暂停。粘贴到草稿后先用正反例测试，再保存并开启。
+# 命中行号包含空行和注释。先修复错误，警告不影响保存。
 # https://playeryk.github.io/AutoRedirect/zh/
 
 # 用 = 精确匹配。下例匹配 localhost:3000 的 HTTP 或 HTTPS 根路径。
@@ -14,6 +16,8 @@ staging.internal*####https://staging.example.com
 
 # 在目标模板中，用 {1}、{2} 等依次引用从左到右各个 * 匹配的内容。
 # 目标域名省略协议时，来源为 HTTP 就沿用 HTTP，其他情况使用 HTTPS。
+# 正例 https://old-domain.com/docs?lang=zh#start 应保留路径和查询参数。网页请求不含 #start。
+# 反例 https://search.example.org/?q=https://old-domain.com/docs 应保持原址。
 old-domain.com/*####new-domain.com/{1}
 example.com/*/page/*####https://newsite.com/{1}/newpage/{2}
 # 同一个占位符可以重复使用。
@@ -61,3 +65,30 @@ electron-app://####https://app.example.com/
 *.localprod####https://production.example.com
 *config.json$####https://config.example.com
 
+#### 字面匹配和兼容性
+# 点号和问号都按原字符匹配。更改主机名或去掉问号不应命中。
+=old.example/path?value=foo####https://new.example/found
+
+# 这两个目标解析后是同一个网址，访问时无需选择。
+=https://routes.example/start####/finish
+=https://routes.example/start####https://routes.example/finish
+
+# 旧式 =/autoredirect-demo/*.html 也可能匹配网页。写明 file:/// 可限定本地文件。
+# {2} 只取 autoredirect-demo/ 后的部分，不传递前面的目录。
+=file:///*/autoredirect-demo/*.html####https://preview.example/{2}
+
+# 旧版网页路径从第一个匹配目录开始，保留后续的同名目录。
+# =docs/*.html####https://new.example/{2}
+# https://old.example/docs/a/docs/b.html → https://new.example/a/docs/b
+# 查询参数中的路径不命中。此示例保持注释。
+
+# 以下练习规则默认注释。每次只复制一条到空白草稿，去掉行首的 # 和空格。
+# 域名迁移。路径和查询参数应保留。
+# =https://old.example.com/*####https://new.example.com/{1}
+# https://old.example.com/docs/start?lang=zh → https://new.example.com/docs/start?lang=zh
+# https://other.example.com/docs/start 应保持原址。
+
+# 只改一个网址。查询参数也要完全匹配。
+# =https://app.example.com/start####https://app.example.com/welcome
+# https://app.example.com/start → https://app.example.com/welcome
+# https://app.example.com/start?mode=preview 应保持原址。

@@ -11,32 +11,39 @@ npm ci
 npm test
 ```
 
-扩展直接使用原生 JavaScript，无需编译。打开 `chrome://extensions/`，启用「开发者模式」，点击「加载已解压的扩展程序」并选择 [`src/`](./src/)。修改后重新加载扩展，并重新打开选项页。日常调试无需运行升版命令。
+扩展直接使用原生 JavaScript，无需编译。打开 `chrome://extensions/`，启用「开发者模式」，点击「加载已解压的扩展程序」并选择 [`src/`](./src/)。修改后重新加载扩展，并重新打开选项页。
+
+每轮修改完成时递增一次版本号，默认升补丁版本。若本轮未通过构建或打包升版，执行 `node -e "require('./build.js').bumpVersion()"` 同步版本号，保留现有 `dist/`。
 
 ## 代码入口
 
 | 任务 | 文件 |
 | --- | --- |
 | 权限、扩展版本、页面入口 | [manifest.json](./src/manifest.json) |
-| 页面导航、扩展开关和多目标跳转 | [background.js](./src/script/background.js) |
-| 模式解析、模板替换和跳转链 | [redirect-engine.js](./src/script/redirect-engine.js) |
-| 内存缓存、本地存储和默认规则 | [config-manager.js](./src/script/config-manager.js) |
-| 选项页与内置测试工具 | [options.html](./src/options.html) 和 [options.js](./src/script/options.js) |
+| 运行配置、扩展开关和消息调度 | [background.js](./src/script/background.js) |
+| 标签导航、选择会话、循环保护和单次放行 | [navigation.js](./src/script/navigation.js) |
+| 模式解析、诊断、模板替换和跳转链 | [redirect-engine.js](./src/script/redirect-engine.js) |
+| 读取、串行写入、版本核对和本地备份 | [config-manager.js](./src/script/config-manager.js) |
+| 选项页、保存状态和模板 | [options.html](./src/options.html)、[options.css](./src/options.css) 和 [options.js](./src/script/options.js) |
+| 编辑、测试和通用界面 | [editor.js](./src/script/editor.js)、[tester.js](./src/script/tester.js) 和 [ui.js](./src/script/ui.js) |
 | 多目标选择页 | [chose.html](./src/chose.html) 和 [chose.js](./src/script/chose.js) |
 | 界面翻译 | [i18n.js](./src/script/i18n.js) 和 [中英文消息](./src/_locales/) |
+
+标志母稿为 [logo.svg](./src/images/logo.svg)。修改标志后，运行 `bash scripts/export-icons.sh` 更新扩展启停图标、文档标志和网站图标。仅重新导出时需要 `rsvg-convert` 和 ImageMagick 7（`magick`）。
 
 ## 验证改动
 
 - 规则或模板有改动时，同步更新 [中文示例](./test/example_config.zh-CN.txt)、[英文示例](./test/example_config.en.txt)、[共享测试用例](./test/config-rules.js) 和两种语言的规则文档。两个示例文件的有效规则与顺序应一致。
 - 新功能补测试。界面文字使用 `chrome.i18n.getMessage`，同步维护两个语言包。动态内容插入 HTML 前使用 `RedirectEngine.escapeHtml` 转义。
-- 提交前运行 `npm test`，按[测试清单](./test/TESTING_GUIDE.zh-CN.md)检查受影响的浏览器行为。`npm ci` 会通过 `prepare` 配置 [pre-push 钩子](./.githooks/pre-push)，推送前再次运行全套测试。
+- 提交前运行 `npm test`，覆盖两套示例、引擎、配置与导航。`npm ci` 会通过 `prepare` 配置 [pre-push 钩子](./.githooks/pre-push)，推送前再次运行这组测试。
+- 另按[测试清单](./test/TESTING_GUIDE.zh-CN.md)准备 Puppeteer，在隔离的 Chrome 配置中运行 `npm run test:browser` 并完成手工复核。模拟和真实访问都要验证，覆盖保存后立即访问、后台重启、多标签、清空和升级。
 - 提交 PR 时说明改动目的和验证结果。报告问题时附上 Chrome 和扩展版本、最小规则、输入、预期结果和实际结果，并移除敏感数据。
 
-## 文档与默认配置
+## 文档与示例兼容
 
 [英文站](./docs/)与[中文站](./docs/zh/)使用相同的页面结构。用 `npm run docs:dev` 编写文档，运行 `npm run docs:build` 后用 `npm run docs:preview` 验证成品。
 
-[站点构建配置](./docs/.vitepress/config.mjs)将两份示例复制到 `docs/.vitepress/dist/` 根目录，并为旧示例链接生成跳转页。扩展在没有本地配置时会从站点下载这些规则，修改示例会影响新安装的用户。[部署工作流](./.github/workflows/deploy-docs.yml)在推送到 `master` 或手动触发时发布到 GitHub Pages。
+[站点构建配置](./docs/.vitepress/config.mjs)将两份示例复制到 `docs/.vitepress/dist/` 根目录，并为旧示例链接生成跳转页。新装默认暂停，示例仅在用户主动选择后插入草稿。旧版仍可能下载站点示例，须保留原地址和有效规则顺序，循环等专项回归样本单独存放在测试中。[部署工作流](./.github/workflows/deploy-docs.yml)在推送到 `master` 或手动触发时发布到 GitHub Pages。
 
 ## 准备发布包
 
@@ -49,4 +56,6 @@ npm test
 | 检查升版后的展开目录 | `npm run build` | `dist/manifest.json` 和扩展文件 |
 | 准备商店 ZIP | `npm run package`（别名 `npm run pack`） | 展开目录和 `dist/AutoRedirect-<version>.zip` |
 
-默认递增补丁版本。需要次版本或主版本时，分别追加 `-- --minor` 或 `-- --major`。脚本以 `src/manifest.json` 为准，同步 `package.json` 和 `package-lock.json`。打包后检查版本一致、ZIP 根目录含 `manifest.json`，并加载 `dist/` 做回归验证。商店文案保存在 [store/](./store/)。上传和发布由维护者另行操作。
+默认递增补丁版本。需要次版本或主版本时，分别追加 `-- --minor` 或 `-- --major`。脚本以 `src/manifest.json` 为准，同步 `package.json` 和 `package-lock.json`。打包后检查版本一致、ZIP 根目录含 `manifest.json`，并加载 `dist/` 做回归验证。
+
+商店描述统一使用[中文纯文本](./store/description.zh-CN.txt)和[英文纯文本](./store/description.en.txt)。权限说明、宣传图和分语言截图也保存在 [store/](./store/)。上传和发布由维护者另行操作。
