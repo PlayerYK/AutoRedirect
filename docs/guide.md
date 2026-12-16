@@ -1,93 +1,39 @@
-# Usage Guide
+---
+pageClass: first-rule
+---
 
-Get started with AutoRedirect's powerful features in just 4 steps:
+# <span id="getting-started"></span>Write your first redirect rule {#first-rule}
 
-<div class="guide-steps">
+New installs start paused. Test the example without saving or opening a web page.
 
-<div class="guide-step">
-  <div class="step-number">1</div>
-  <div class="guide-step-content">
-    <h3>Install Extension</h3>
-    <p>Install the AutoRedirect extension from Chrome Web Store and make sure it's enabled.</p>
-  </div>
-</div>
+## <span id="try-a-domain-migration"></span><span class="step">1.</span> Insert the migration example {#example}
 
-<div class="guide-step">
-  <div class="step-number">2</div>
-  <div class="guide-step-content">
-    <h3>Copy Configuration</h3>
-    <p>Select a test case below, click the "Copy" button in the top-right corner of the code block to copy the rules to clipboard.</p>
-  </div>
-</div>
+Click the extension icon and choose **Insert migration example**.<br>
+Already have rules? Append the example from **Templates → Domain migration**, or [replay it](./install.md#replay) from **Help** without changing your draft.
 
-<div class="guide-step">
-  <div class="step-number">3</div>
-  <div class="guide-step-content">
-    <h3>Set Rules</h3>
-    <p>Right-click the extension icon and select "Options", paste the configuration and save settings.</p>
-  </div>
-</div>
+```text
+=https://old.example.com/*####https://new.example.com/{1}
+```
 
-<div class="guide-step">
-  <div class="step-number">4</div>
-  <div class="guide-step-content">
-    <h3>Start Testing</h3>
-    <p>Click test links or visit specified URLs to experience the automatic redirection features.</p>
-  </div>
-</div>
+`*` captures the path and query. `{1}` puts them on the new domain. `####` separates the two sides.
 
-</div>
+## <span id="read-the-results"></span><span class="step">2.</span> Check both test results {#test}
 
-## Next Steps
+<MigrationResults />
 
-After completing the basic setup, you can:
+## <span id="save-pause-and-restore"></span><span class="step">3.</span> Use your own URLs, save and enable {#save}
 
-- 📖 [View Configuration Reference](./configuration.md) - Learn detailed rule syntax and matching patterns
-- 🧪 [Browse Test Cases](./test-cases/) - Explore more practical scenarios and configuration examples
-- 🔧 Customize additional redirect rules based on your needs
+Replace the example domains and test URLs, then test again. In the guide, **Use your own URLs** selects the example line. For just one page, choose [Redirect a single URL](./test-cases/index.md#single-url) under **Templates**. Remove unused examples.
 
-<style>
-.guide-steps {
-  margin-top: 25px;
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-.guide-step {
-  background: var(--vp-c-bg-soft);
-  padding: 20px;
-  border-radius: 12px;
-  border-left: 4px solid var(--vp-c-brand-1);
-  display: flex;
-  align-items: flex-start;
-  gap: 15px;
-}
-.guide-step .step-number {
-  background: var(--vp-c-brand-1);
-  color: var(--vp-c-bg);
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-  flex-shrink: 0;
-}
-.guide-step-content {
-  flex: 1;
-}
-.guide-step h3 {
-  color: var(--vp-c-text-1);
-  margin-bottom: 8px;
-  font-size: 1.1em;
-  margin-top: 0;
-  padding-top: 5px;
-  border: none;
-}
-.guide-step p {
-  color: var(--vp-c-text-2);
-  font-size: 0.95em;
-  margin: 0;
-}
-</style> 
+- **Paused** — Select **Save**. Review all saved rules before enabling **Auto redirect**. If prompted after your first save, you can also choose **Later**.
+- **Already on** — Select **Save & apply** after editing. The switch never saves a draft.
+
+Once applied, visit your original URL in a new tab and check the destination. If it is wrong, pause and [check your settings](./troubleshooting.md#not-working).
+
+### <span id="upgrading-from-an-earlier-version"></span>Upgrading {#upgrade}
+
+Your saved rules and switch keep their previous values. If **Test draft** is missing, [check your version](./install.md#version). New versions no longer download examples automatically.
+
+### Troubleshooting {#troubleshooting}
+
+[Saved but not redirecting](./troubleshooting.md#not-working) · [Understand test results](./troubleshooting.md#results) · [Restore a previous version](./troubleshooting.md#restore) · [Redirect loops](./troubleshooting.md#loop)

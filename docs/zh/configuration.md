@@ -1,220 +1,103 @@
-# 配置参考
+# 语法参考
 
-本页面提供 AutoRedirect 配置规则的详细信息，包括语法、匹配模式、最佳实践和安全注意事项。
+<span id="配置参考"></span><span id="常见使用场景"></span>想给某个网址换个去处？先试[只改一个网址](./test-cases/index.md#single-url)。如果需要保留整个站点的路径，请看[域名迁移](./test-cases/index.md#migration)。
 
-## 规则格式
+## 每行一条规则与分隔符 {#syntax}
 
-重定向规则的基本格式为：
-```
-原始URL模式####目标URL模式
-```
+<span id="每行一条规则"></span><span id="规则格式"></span>用四个井号 `####` 把左边的匹配模式和右边的目标网址分开。下面这条规则把应用的入口从 `/start` 改到 `/welcome`。
 
-- 使用 `####` 作为原始URL模式和目标URL之间的分隔符
-- 空目标URL（`####` 后面为空）用于通用URL提取功能
-- 以 `#` 开头的行为注释行，会被忽略
-- 空行也会被忽略
-
-## 匹配模式说明
-
-### 1. 精确匹配（推荐，最安全）
-使用 `=` 前缀进行完全匹配，避免意外触发。
-
-**语法**：`=pattern####目标URL`
-
-**示例**：
-```
-=localhost:3000####https://www.example.com
-=file:///Downloads/full/test_local.html####https://www.example.com/full/
+```text
+=https://app.example.com/start####https://app.example.com/welcome
 ```
 
-### 2. 开头匹配（推荐格式）
-使用 `^` 前缀或 `*` 后缀匹配以指定字符串开头的URL。
+- `=` 指定精确匹配。其他匹配方式有自己的写法。
+- 目标可以留空，用于[提取中转链接中的网址](#extract)。
+- 用 `#` 开头单独写一行注释。写在目标后面的 `#` 和文字会成为网址的一部分。空行和注释都算行号，不算规则数。
 
-**语法**：`^pattern####目标URL` 或 `pattern*####目标URL`
+## 选择匹配方式 {#patterns}
 
-**示例**：
-```
-^dev.localhost####https://development.example.com
-^api.localhost####https://api.example.com
-localhost:8*####https://development.example.com
-```
+<span id="选择匹配方式"></span><span id="匹配模式说明"></span>要限制到一个网页，请写完整协议、主机和路径。**匹配忽略大小写**，包括路径。
 
-### 3. 结尾匹配
-使用 `*` 前缀或 `$` 后缀匹配以指定字符串结尾的URL。
+| 场景 | 匹配模式 | 边界 |
+| --- | --- | --- |
+| [精确匹配](./test-cases/index.md#single-url) | `=https://app.example.com/start` | 完整网址符合模式才命中。加上 `?page=2` 后不再命中。 |
+| [前缀匹配](./test-cases/index.md#prefix-match) | `^https://app.example.com/v1/` 或 `https://app.example.com/v1/*` | 从开头匹配。后一种写法还能捕获剩余部分。 |
+| [后缀匹配](./test-cases/index.md#suffix-match) | `config.json$` 或 `*config.json` | 网址以 `config.json` 结尾。加上查询参数后不命中。 |
+| [包含匹配](./test-cases/index.md#simple-string-match) | `/legacy/docs/` | 网址的任意位置都能命中，包括查询参数。 |
 
-**语法**：`*pattern####目标URL` 或 `pattern$####目标URL`
+<span id="规则匹配顺序"></span>一个模式含多种标记时，按精确、前缀、后缀、包含的顺序确定类型。例如 `=https://old.example.com/*` 要求整个网址符合模式，`*` 可以捕获后续内容。不同规则之间仍会[收集全部可用目标](#targets)。
 
-**示例**：
-```
-*.localprod####https://production.example.com
-*config.json$####https://config.example.com
-```
+<span id="最佳实践建议"></span>省略协议可能扩大匹配范围。例如 `=dev.local` 也能命中 `https://a.dev.local/path`。只匹配 HTTPS 首页时，用 `=https://dev.local/`。根网址最后的斜杠通常可以省略，但 `/docs` 和 `/docs/` 是两个不同的路径。
 
-### 4. 包含匹配（谨慎使用）
-默认模式，只要URL包含指定字符串就会匹配。
+## 用通配符改写路径 {#captures}
 
-**语法**：`pattern####目标URL`
+<span id="用通配符改写路径"></span><span id="url模板替换功能"></span>在完整网址中，每个 `*` 从左到右依次捕获一段内容。用 `{1}` 和 `{2}` 把它们放到目标网址中。
 
-**⚠️ 警告**：此模式可能产生意外匹配，仅在受控环境中使用。
-
-## URL模板替换功能
-
-使用 `*` 通配符和 `{1}`、`{2}`、`{3}` 等占位符进行URL重写。
-
-**示例**：
-```
-# 基础域名替换
-old-domain.com/*####new-domain.com/{1}
-
-# 复杂路径重写
-example.com/*/page/*####https://newsite.com/{1}/newpage/{2}
-
-# 重复使用占位符
-user.com/profile/*####newuser.com/{1}/dashboard/{1}
+```text
+=https://old.example.com/*/page/*####https://new.example.com/{1}/view/{2}
 ```
 
-## URL提取功能
+| 核对项 | 内容 |
+| --- | --- |
+| 输入 | `https://old.example.com/team/page/42?mode=full` |
+| 第一个 `*` | `{1}` 取到 `team` |
+| 第二个 `*` | `{2}` 取到 `42?mode=full` |
+| 目标 | `https://new.example.com/team/view/42?mode=full` |
 
-目标URL为空时，启用自动URL参数提取和解码功能。
+捕获内容可以为空，也可以跨越多个路径段。同一占位符可以重复使用，越界的编号会原样保留。目标省略协议时，HTTP 来源沿用 HTTP，其他来源默认用 HTTPS。要固定协议，请写完整目标网址。
 
-**示例**：
-```
-link.zhihu.com/?target=####
-weixin110.qq.com/cgi-bin/readtemplate?t=safety/index&url=####
-```
+## 从中转链接提取网址 {#extract}
 
-## 本地文件重定向说明
+<span id="从中转链接提取网址"></span><span id="url提取功能"></span>保留分隔符，目标留空。扩展会读取匹配文字后的整段内容，尝试解码一次。解码失败时保留原文，剩余内容为空时跳过这条规则。
 
-AutoRedirect 支持 `file://` 协议的本地文件重定向，支持以下匹配模式：
-
-1. **精确文件路径匹配**
-2. **跨用户通用路径匹配**
-3. **特定项目匹配**
-4. **通用匹配**
-
-**示例**：
-```
-# 精确匹配
-=file:///Downloads/full/test_local.html####https://www.example.com/full/
-
-# 跨用户匹配
-=file:///Users/*/dev/*/pickone/*.html####https://production.example.com/{3}
-
-# 特定项目匹配
-*ChromeStore/localfile/*.html$####https://www.example.com/{2}/
-
-# 通用匹配
-*demo_local.html$####https://www.example.com/demo/
+```text
+go.example.com/?target=####
 ```
 
-## 最佳实践建议
+如果目标后还有 `&source=...`，它也会被保留。请在「测试草稿」中核对完整目标，尤其是主机和多余参数。[试一组中转链接](./test-cases/index.md#smart-url-extraction)
 
-### 安全建议
+## 多条规则如何决定目标 {#targets}
 
-1. **优先使用精确匹配**（`=` 前缀），避免意外重定向
-2. **开头匹配使用标准域名格式**（如 `.localhost`、`.local`）
-3. **避免简单字符串匹配**，除非在受控环境中
-4. **将更具体的规则放在前面**
+<span id="多个目标与本地文件"></span><span id="多结果选择"></span>扩展按配置顺序检查全部规则，先解析相对地址，再合并相同目标。例如从 `https://routes.example/start` 出发，`/finish` 和 `https://routes.example/finish` 只算一个目标，保留第一条命中行。
 
-### 不同场景的安全模式
+- **没有可用目标**时停在原页。主机缺失或端口无效会阻止跳转，只有无效目标时测试会指出规则行。自定义协议只供模拟，和可用目标同时命中时优先使用可用目标。
+- **一个可用目标**会先检查循环和跳转次数。每条链最多执行 5 次自动跳转。到达上限后仍可正常结束或提供多个选项，即将重复访问已有地址时会停止。
+- **多个不同的可用目标**会打开[选择页](./troubleshooting.md#multiple)。每个标签页独立保存候选，刷新本页仍可选择。候选最多保留 10 分钟，更换规则版本、暂停或关闭标签页会使旧选择失效。
 
-**✅ 推荐（安全）**：
-```
-# 精确匹配
-=localhost:3000####https://www.example.com
+## 哪些访问会实际跳转 {#navigation}
 
-# 标准域名格式
-^dev.localhost####https://development.example.com
+自动跳转处理 HTTP 和 HTTPS 顶层页面导航，以及已获访问权限的本地文件。在网页中显示链接不会触发跳转。原网址的请求可能已经发出。选择页或停止页上的「仅本次访问原址」仅对符合条件的 HTTP(S) GET 请求有效，只放行当前标签页的这一次访问，不重放表单提交。
 
-# 企业内网（受控环境）
-corp-hr####https://hr.company.com
-internal-*####https://gateway.company.com/redirect?to={1}
+草稿保留原始输入供核对。HTTP(S) 从第一次匹配起就使用浏览器实际请求的地址，例如 `/中文#目录` 会按 `/%E4%B8%AD%E6%96%87` 匹配。网页请求不含 `#片段`，通配符也不会捕获它。目标可以带片段，但只更改网页片段会触发循环保护。本地文件的片段参与循环判断。
 
-# 自定义协议（协议隔离）
-myapp://####https://web.myapp.com/
-```
+## 本地文件与时间戳 {#file-paths}
 
-**⚠️ 谨慎使用**：
-```
-# 简单字符串匹配 - 可能造成意外匹配
-search####https://www.google.com  # 可能匹配 "research.com/search-results"
-api####https://api.example.com     # 可能匹配 "example.com/rapid-api/docs"
-```
+<span id="本地文件重定向说明"></span>要限定本地文件，请写出 `file:///`，例如 `=file:///*/demo_local.html`。仅写文件名后缀时，也可能命中网页。[查看文件映射示例](./test-cases/index.md#local-file)
 
-### 地址栏输入限制
+文件只有一个目标时，实际跳转会在目标网址中添加或更新时间戳参数 `t`，保留其他参数和片段。草稿显示规则生成的原目标，后续匹配使用模拟时间戳。实际访问时数值会变化。多目标选择不加时间戳。
 
-- 简单字符串（如 `dev`、`api`）在地址栏直接输入会被当作搜索词
-- 推荐使用完整域名格式或通过书签、程序调用访问
+<span id="迁移旧路径规则"></span>
+::: details 旧路径规则中的捕获编号
 
-## 多结果选择
+旧规则 `=/docs/*.html####https://example.org/{2}` 对 `file:///Users/name/docs/index.html` 和 `https://x.test/docs/index.html` 都得到 `https://example.org/index`。这里 `{1}` 也只取星号捕获，不会带出上级目录或主机。旧式路径 `=/docs/*/*.html` 的 `{2}` 和 `{3}` 依次对应两个星号。
 
-当一个URL匹配多个规则时，AutoRedirect 会显示选择页面：
+省略开头斜杠时，`=docs/*.html` 在网页路径中兼容 `{2}`，在本地文件中兼容 `{4}`。包含点号的 `=docs.v1/*.html` 在本地文件中匹配 `docs.v1` 目录，在网页中限定主机为 `docs.v1`。请在草稿测试中查看当前输入可用的编号。
 
-**示例**：
-```
-=search.local####https://www.google.com
-=search.local####https://www.bing.com
-=search.local####https://www.yahoo.com
-```
+建议改用明确的文件协议，例如 `=file:///*/docs/*.html####https://example.org/{2}`。此时编号严格从左到右，`{1}` 会包含上级目录。仅引用需要传递的部分，先在草稿中核对结果。
+:::
 
-## 规则匹配顺序
+## 错误和警告 {#diagnostics}
 
-规则按以下顺序进行匹配：
-1. **按配置文件中从上到下的顺序**依次测试每个规则
-2. **收集所有匹配的规则**
-3. **如果只有一个匹配**，直接跳转
-4. **如果有多个匹配**，显示选择页面让用户选择
+<span id="故障排除"></span>点编辑器下方的错误或警告计数，再点一条提示定位原行。
 
-## 常见使用场景
+- **错误**会阻止保存。检查是否缺少分隔符、遗漏来源（如 `####example.org`）或写了无法解析的模式。测试时会列出跳过的错误行。
+- **警告**允许保存。检查越界占位符、覆盖范围过大的模式、重复的来源和目标，以及多余分隔符。`a####b####c` 仅使用 `b` 作为目标。
 
-### 开发环境
-```
-# 本地开发到生产环境的映射
-^dev.localhost####https://development.example.com
-^staging.localhost####https://staging.example.com
-=localhost:3000####https://www.example.com
-```
+::: details 从旧配置迁移注释和标点
 
-### 企业内网
-```
-# 内部服务（在受控环境中使用）
-corp-hr####https://hr.company.com
-corp-finance####https://finance.company.com
-internal-*####https://gateway.company.com/redirect?to={1}
-```
+旧配置里的 `#### 标题` 可以保留。四个井号后紧跟文字，或后面是明显的网址（如 `#### https://example.org`）时，会提示缺少来源。建议新注释都用一个井号和空格开头。
 
-### URL清理
-```
-# 跳过中间跳转页面
-link.zhihu.com/?target=####
-weixin110.qq.com/cgi-bin/readtemplate?t=safety/index&url=####
-```
+域名和路径中的标点按原字符匹配。比如 `old-domain.com/*` 不会命中 `old-domainXcom/docs`。即使省略协议，`=old.example/path?value=foo` 中的问号也不能省略。升级后请复查曾依赖正则表达式含义的规则。
+:::
 
-## 故障排除
-
-### 常见问题
-
-1. **规则未触发**：检查模式是否与URL完全匹配
-2. **意外匹配**：使用更具体的模式或精确匹配
-3. **多重匹配**：检查规则顺序和特异性
-
-### 测试技巧
-
-1. 对关键规则优先使用精确匹配
-2. 在添加到主配置之前单独测试规则
-3. 使用浏览器开发者工具检查实际URL
-4. 检查扩展弹窗中的规则状态和匹配情况
-
-### 避免简单字符串匹配的误触发风险
-
-**❌ 错误示例**：
-- `search####` 会匹配 `research.com/search-results`
-- `api####` 会匹配 `example.com/rapid-api/docs`
-
-**✅ 正确示例**：
-- `corp-hr####` 或 `internal-hr####`（企业内网环境）
-- `myapp://####`（自定义协议）
-
----
-
-如需实际示例和交互式测试，请参阅我们的[测试用例](/zh/test-cases/01-exact-match)部分。
+[查看全部规则示例](./test-cases/index.md) · [排查跳转问题](./troubleshooting.md)

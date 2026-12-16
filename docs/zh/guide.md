@@ -1,93 +1,39 @@
-# 使用指南
+---
+pageClass: first-rule
+---
 
-只需4步，即可开始使用AutoRedirect的强大功能：
+# <span id="使用指南"></span>写好第一条跳转规则 {#first-rule}
 
-<div class="guide-steps">
+新安装默认暂停。先用示例测试，无需保存，也不会打开网页。
 
-<div class="guide-step">
-  <div class="step-number">1</div>
-  <div class="guide-step-content">
-    <h3>安装扩展</h3>
-    <p>从Chrome Web Store安装AutoRedirect扩展，确保扩展已启用。</p>
-  </div>
-</div>
+## <span id="试着迁移一个域名"></span><span class="step">1.</span> 插入域名迁移示例 {#example}
 
-<div class="guide-step">
-  <div class="step-number">2</div>
-  <div class="guide-step-content">
-    <h3>复制配置</h3>
-    <p>选择下方测试用例，点击代码块右上角的 "复制" 按钮将规则复制到剪贴板。</p>
-  </div>
-</div>
+点击扩展图标，选择「插入域名迁移示例」。<br>
+已有规则时，用「模板 → 域名迁移」追加示例，或在「帮助」中[重看示例](./install.md#replay)，保留原草稿。
 
-<div class="guide-step">
-  <div class="step-number">3</div>
-  <div class="guide-step-content">
-    <h3>设置规则</h3>
-    <p>右键扩展图标选择"选项"，粘贴配置并保存设置。</p>
-  </div>
-</div>
+```text
+=https://old.example.com/*####https://new.example.com/{1}
+```
 
-<div class="guide-step">
-  <div class="step-number">4</div>
-  <div class="guide-step-content">
-    <h3>开始测试</h3>
-    <p>点击测试链接或访问指定URL，体验自动重定向功能。</p>
-  </div>
-</div>
+`*` 取出路径和查询参数，`{1}` 把它们放回新网址。`####` 分隔来源和目标。
 
-</div>
+## <span id="测试结果怎么看"></span><span class="step">2.</span> 核对两条测试结果 {#test}
 
-## 下一步
+<MigrationResults />
 
-完成基础设置后，您可以：
+## <span id="保存、暂停和恢复"></span><span class="step">3.</span> 换成自己的网址，保存并开启 {#save}
 
-- 📖 [查看配置参考](./configuration.md) - 了解详细的规则语法和匹配模式
-- 🧪 [浏览测试用例](./test-cases/) - 查看更多实际应用场景和配置示例
-- 🔧 根据您的需求自定义更多重定向规则
+修改规则中的两个域名和测试网址，重新测试。引导中的「换成自己的网址」会选中示例行。只改一个页面时，可以在「模板」中选择[只改一个网址](./test-cases/index.md#single-url)。试完请移除不用的示例。
 
-<style>
-.guide-steps {
-  margin-top: 25px;
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-.guide-step {
-  background: var(--vp-c-bg-soft);
-  padding: 20px;
-  border-radius: 12px;
-  border-left: 4px solid var(--vp-c-brand-1);
-  display: flex;
-  align-items: flex-start;
-  gap: 15px;
-}
-.guide-step .step-number {
-  background: var(--vp-c-brand-1);
-  color: var(--vp-c-bg);
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-  flex-shrink: 0;
-}
-.guide-step-content {
-  flex: 1;
-}
-.guide-step h3 {
-  color: var(--vp-c-text-1);
-  margin-bottom: 8px;
-  font-size: 1.1em;
-  margin-top: 0;
-  padding-top: 5px;
-  border: none;
-}
-.guide-step p {
-  color: var(--vp-c-text-2);
-  font-size: 0.95em;
-  margin: 0;
-}
-</style> 
+- **已暂停**　点「保存」。核对全部已保存规则，再开启自动跳转。首次保存自己的规则时，如有开启提示，也可选择「稍后」。
+- **已开启**　修改后点「保存并应用」即可。切换开关不会保存当前草稿。
+
+看到「已应用」后，在新标签页打开自己的原网址，核对最终地址。若跳转有误，先暂停，再[检查原因](./troubleshooting.md#not-working)。
+
+### <span id="从旧版升级"></span>从旧版升级 {#upgrade}
+
+已有的规则和开关会保留。看不到「测试草稿」时，先[核对扩展版本](./install.md#version)。新版不会自动下载示例。
+
+### 排查意外跳转 {#troubleshooting}
+
+[已保存却不跳转](./troubleshooting.md#not-working) · [测试结果怎么看](./troubleshooting.md#results) · [恢复上一版](./troubleshooting.md#restore) · [出现循环](./troubleshooting.md#loop)
