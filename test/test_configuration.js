@@ -52,9 +52,13 @@ test("first-save activation must not enable rules replaced in another window", a
 });
 
 test("T02: preserved legacy rules, comments, empty values, sample files and old switches", async () => {
-  const examples = ["zh-CN", "en"].map(lang =>
-    readFileSync(path.join(__dirname, `example_config.${lang}.txt`), "utf8")
-  );
+  const examples = ["zh-CN", "en"].flatMap(lang => {
+    const file = `example_config.${lang}.txt`;
+    return [
+      readFileSync(path.join(__dirname, "../docs/public", file), "utf8"),
+      readFileSync(path.join(__dirname, file), "utf8")
+    ];
+  });
   for (const text of [A, "\r\n# note\r\n", "", "invalid old line\n" + A, ...examples]) {
     for (const auto of [0, 1, "0", "1", true, false, undefined]) {
       const initial = { jump_list: text };

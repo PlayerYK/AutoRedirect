@@ -279,4 +279,4 @@ A suffix can match across sites. Use a [full URL pattern](../configuration.md#pa
 
 ---
 
-[Rule syntax](../configuration.md) · [Troubleshooting](../troubleshooting.md) · [Full example file](https://playeryk.github.io/AutoRedirect/example_config.en.txt)
+[Rule syntax](../configuration.md) · [Troubleshooting](../troubleshooting.md) · [Legacy example file](https://playeryk.github.io/AutoRedirect/example_config.en.txt)

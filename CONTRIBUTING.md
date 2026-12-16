@@ -43,7 +43,9 @@ After editing [logo.svg](./src/images/logo.svg), run `bash scripts/export-icons.
 
 Keep [English](./docs/) and [Chinese](./docs/zh/) pages in sync. Use `npm run docs:dev` while writing. Run `npm run docs:build`, then `npm run docs:preview` to check the generated site.
 
-The [site build](./docs/.vitepress/config.mjs) copies both example files to the root of `docs/.vitepress/dist/` and generates redirects for old example links. New installs start paused. Users can insert local templates into a draft. Older versions may still download the published rules, so preserve their URLs and order. Keep loop cases and other regression fixtures in separate tests. The [Pages workflow](./.github/workflows/deploy-docs.yml) publishes the site on pushes to `master` or manual dispatch.
+Older extensions may automatically download and activate the [English](./docs/public/example_config.en.txt) and [Chinese](./docs/public/example_config.zh-CN.txt) rules. Preserve their filenames and exact contents, including comments, blank lines and line endings. Keep new examples and regression fixtures in `test/`. Never copy them to `docs/public/`.
+
+VitePress publishes both legacy files at the site root. The [site build](./docs/.vitepress/config.mjs) verifies their SHA-256 hashes and generates redirects for old example links. Run `npm run test:docs` to check that each download still contains 27 rules. The [Pages workflow](./.github/workflows/deploy-docs.yml) publishes the site on pushes to `master` or manual dispatch.
 
 ## Prepare a release
 

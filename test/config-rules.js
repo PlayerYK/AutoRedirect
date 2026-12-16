@@ -477,7 +477,7 @@ function createSuite(locale, otherLocale) {
       const analysis = analyzeRules(text);
       rules = analysis.rules;
       if (analysis.diagnostics.length) throw new Error(JSON.stringify(analysis.diagnostics));
-      // Legacy clients may fetch these files. Practice rules must stay inactive.
+      // Each practice rule runs in isolation, outside the shared fixture.
       const lines = text.split(/\r?\n/);
       for (const { practiceRule } of configTestCases) {
         if (!practiceRule) continue;

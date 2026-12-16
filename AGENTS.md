@@ -72,8 +72,8 @@ node test/test_config_rules.en.js
 - **src/_locales/**: 国际化文件（中英文）
 
 ### 测试和示例
-- **test/example_config.zh-CN.txt**: 详细的中文配置示例（规则参考）
-- **test/example_config.en.txt**: 英文配置示例
+- **test/example_config.zh-CN.txt** 和 **test/example_config.en.txt**：中英文规则测试数据，仅供本地测试。
+- **docs/public/example_config.*.txt**：旧版扩展仍可能下载并启用的 27 条规则。保留原文件名、内容、顺序和换行。不要用测试文件覆盖它们。文档构建会检查发布文件的 SHA-256。
 - **test/TESTING_GUIDE.zh-CN.md**: 详细的测试指南
 
 ### 文档

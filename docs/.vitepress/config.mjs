@@ -1,4 +1,5 @@
-import { copyFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
 import { renderSnippets, tokenize } from './handbook.mjs'
@@ -104,10 +105,17 @@ export default defineConfig({
     }
   },
 
-  buildEnd({ srcDir, outDir }) {
-    // Older installations can still fetch these exact URLs. Current templates ship with the extension.
-    for (const name of ['example_config.en.txt', 'example_config.zh-CN.txt']) {
-      copyFileSync(join(srcDir, '..', 'test', name), join(outDir, name))
+  buildEnd({ outDir }) {
+    // Older extensions can activate these downloads. Pin the published bytes from 49b1239.
+    const legacyDownloads = {
+      'example_config.en.txt': 'bacac3662b052be65f935ab78d40e2ce4b92d76473ae0487229c68401924b1ff',
+      'example_config.zh-CN.txt': '3935b03df5c8474dec991d05844cc0b7fcdf600962da81f35d7bfbc6cf27eb63'
+    }
+    for (const [name, expected] of Object.entries(legacyDownloads)) {
+      const actual = createHash('sha256').update(readFileSync(join(outDir, name))).digest('hex')
+      if (actual !== expected) {
+        throw new Error(`Legacy download changed: ${name}. Keep test fixtures out of docs/public/.`)
+      }
     }
 
     // Preserve bookmarks to the eight examples now collected on one page per language.

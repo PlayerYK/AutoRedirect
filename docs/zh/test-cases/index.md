@@ -279,4 +279,4 @@ https://cdn.example.com/config.json.backup
 
 ---
 
-[语法参考](../configuration.md) · [排查问题](../troubleshooting.md) · [完整示例文本](https://playeryk.github.io/AutoRedirect/example_config.zh-CN.txt)
+[语法参考](../configuration.md) · [排查问题](../troubleshooting.md) · [旧版示例文本](https://playeryk.github.io/AutoRedirect/example_config.zh-CN.txt)

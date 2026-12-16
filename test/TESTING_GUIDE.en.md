@@ -17,7 +17,7 @@ Run `npm test` at the repository root. It checks both sets of rule examples, uti
 
 Both language entry points use the inputs and expected results in [config-rules.js](./config-rules.js) with their own configuration file. Append `-- --quiet` to either language command for a summary. Include positive and negative examples for new rules. Check the entire chain when a change affects multiple steps.
 
-The **Domain migration** and **Redirect a single URL** practice rules appear at the end of each file. The tests run each rule in isolation and verify that both remain commented out in the public examples so older clients won’t activate them.
+The legacy HTML path, domain migration and single URL exercises stay commented out in the test files. Each runs in a separate draft. Downloads for older extensions live in [docs/public](../docs/public/). The site build checks the SHA-256 hash of each download. Site tests also compare the output with the original files and check for 27 active rules per language.
 
 Run `npm run test:docs` separately to build and check the documentation in both languages. Use `npm run docs:preview` to compare the two Getting started results with the extension. Switch languages and check the examples, copy buttons and troubleshooting links.
 

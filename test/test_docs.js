@@ -140,7 +140,9 @@ async function checkExamples(page) {
 
 function checkLegacy(locale, sections) {
   const txt = "example_config." + (locale ? "zh-CN" : "en") + ".txt";
-  assert.deepEqual(fs.readFileSync(path.join(dist, txt)), fs.readFileSync(path.join(__dirname, txt)));
+  const download = fs.readFileSync(path.join(dist, txt));
+  assert.deepEqual(download, fs.readFileSync(path.join(__dirname, "../docs/public", txt)));
+  assert.equal(parseRedirectRules(download.toString("utf8")).length, 27, txt);
   const slugs = [
     "exact-match",
     "prefix-match",

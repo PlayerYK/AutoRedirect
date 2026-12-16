@@ -43,7 +43,9 @@ npm test
 
 [英文站](./docs/)与[中文站](./docs/zh/)使用相同的页面结构。用 `npm run docs:dev` 编写文档，运行 `npm run docs:build` 后用 `npm run docs:preview` 验证成品。
 
-[站点构建配置](./docs/.vitepress/config.mjs)将两份示例复制到 `docs/.vitepress/dist/` 根目录，并为旧示例链接生成跳转页。新装默认暂停，示例仅在用户主动选择后插入草稿。旧版仍可能下载站点示例，须保留原地址和有效规则顺序，循环等专项回归样本单独存放在测试中。[部署工作流](./.github/workflows/deploy-docs.yml)在推送到 `master` 或手动触发时发布到 GitHub Pages。
+旧版扩展仍可能自动下载并启用 [中文配置](./docs/public/example_config.zh-CN.txt) 和 [英文配置](./docs/public/example_config.en.txt)。请保留文件名和全部原文，包括注释、空行和换行符。新规则和回归样例放在 `test/`，不要复制到 `docs/public/`。
+
+VitePress 将两份旧版配置原样发布到站点根目录。[构建脚本](./docs/.vitepress/config.mjs)校验产物的 SHA-256，并为旧示例链接生成跳转页。运行 `npm run test:docs` 可检查两份下载文件是否各保留 27 条规则。[部署工作流](./.github/workflows/deploy-docs.yml)在推送到 `master` 或手动触发时发布到 GitHub Pages。
 
 ## 准备发布包
 

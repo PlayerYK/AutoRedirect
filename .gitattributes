@@ -1,0 +1,2 @@
+# Legacy extension downloads include a final blank line. Preserve the original bytes on checkout.
+docs/public/example_config.*.txt -text whitespace=-blank-at-eof
