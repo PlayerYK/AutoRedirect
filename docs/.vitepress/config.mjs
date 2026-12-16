@@ -139,6 +139,6 @@ export default defineConfig({
   vite: {
     build: { target: 'es2020' },
     optimizeDeps: { esbuildOptions: { target: 'es2020' } },
-    server: { host: '0.0.0.0', port: 5173 }
+    server: { host: '127.0.0.1' }
   }
 })

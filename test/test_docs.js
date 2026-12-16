@@ -1,36 +1,13 @@
 #!/usr/bin/env node
 // Check the built handbook on loopback. No real clipboard or user profile is touched.
 const assert = require("node:assert/strict");
-const { once } = require("node:events");
 const fs = require("node:fs");
-const http = require("node:http");
 const path = require("node:path");
 const { getPuppeteer } = require("./test_browser");
 const { parseRedirectRules, simulate } = require("../src/script/redirect-engine");
 
 const dist = path.resolve(__dirname, "../docs/.vitepress/dist");
 const prefix = "/AutoRedirect/";
-const types = {
-  js: "text/javascript",
-  css: "text/css",
-  html: "text/html; charset=utf-8",
-  png: "image/png",
-  woff2: "font/woff2"
-};
-const server = http.createServer((req, res) => {
-  const { pathname } = new URL(req.url, "http://127.0.0.1");
-  const file = path.resolve(dist, pathname.slice(prefix.length) + (pathname.endsWith("/") ? "index.html" : ""));
-  if (
-    !pathname.startsWith(prefix) ||
-    !file.startsWith(dist + path.sep) ||
-    !fs.statSync(file, { throwIfNoEntry: false })?.isFile()
-  ) {
-    res.writeHead(404);
-    return res.end();
-  }
-  res.setHeader("Content-Type", types[path.extname(file).slice(1)] || "application/octet-stream");
-  fs.createReadStream(file).pipe(res);
-});
 
 async function checkSearch(page, locale) {
   const queries = [
@@ -229,9 +206,7 @@ async function checkLocale(page, origin, locale) {
   );
 }
 
-async function run() {
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
+async function checkPages(origin) {
   const browser = await getPuppeteer().launch({
     executablePath: process.env.CHROME_PATH || undefined,
     headless: true,
@@ -255,7 +230,6 @@ async function run() {
         }
       });
     });
-    const origin = "http://127.0.0.1:" + server.address().port;
     await checkLocale(page, origin, "zh/");
     await checkLocale(page, origin, "");
     assert.deepEqual(errors, []);
@@ -263,9 +237,34 @@ async function run() {
     await browser.close();
   }
 }
-run()
-  .catch(error => {
-    console.error(error);
-    process.exitCode = 1;
-  })
-  .finally(() => server.close());
+
+async function run() {
+  const { preview } = await import("vite");
+  const { default: config } = await import("../docs/.vitepress/preview.mjs");
+  assert.equal(config.preview.host, "127.0.0.1");
+  const server = await preview({
+    ...config,
+    configFile: false,
+    root: path.resolve(__dirname, "../docs"),
+    preview: { ...config.preview, port: 0 }
+  });
+  try {
+    const { address, port } = server.httpServer.address();
+    assert.equal(address, "127.0.0.1");
+    const origin = "http://" + address + ":" + port;
+    assert.equal((await fetch(origin + prefix + "missing.html")).status, 404);
+    for (const name of ["example_config.en.txt", "example_config.zh-CN.txt"]) {
+      const response = await fetch(origin + prefix + name);
+      assert.equal(response.status, 200, name);
+      assert.deepEqual(Buffer.from(await response.arrayBuffer()), fs.readFileSync(path.join(dist, name)));
+    }
+    await checkPages(origin);
+  } finally {
+    await server.close();
+  }
+}
+
+run().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
