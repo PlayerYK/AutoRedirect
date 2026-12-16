@@ -13,6 +13,7 @@
 - A leading `=` selects exact matching. Other match types use different markers.
 - Leave the destination empty to [extract a URL from a link](#extract).
 - Put each comment on its own line, starting with `#`. A trailing `#` and any text after it become part of the destination. Blank lines and comments count toward line numbers but do not add rules.
+- When you select a mix of rules and comments, toggling comments adds `# ` to each nonblank line. Toggle the same selection again and previously disabled rules stay disabled.
 
 ## Choose a match type {#patterns}
 
@@ -81,7 +82,9 @@ For a file URL with one destination, the extension sets or replaces the targetâ€
 
 The older rule `=/docs/*.html####https://example.org/{2}` still produces `https://example.org/index` for both `file:///Users/name/docs/index.html` and `https://x.test/docs/index.html`. Here `{1}` also captures just the wildcard, keeping the parent directory and host out of the destination. In `=/docs/*/*.html`, `{2}` and `{3}` refer to the first and second stars.
 
-Without a leading slash, `=docs/*.html` accepts `{2}` for web paths and `{4}` for local files. A dotted pattern such as `=docs.v1/*.html` matches a directory named `docs.v1` on disk and only the host `docs.v1` on the web. Check the draft test for the available placeholders for each input.
+For `=docs/*.html`, use `{1}` for both web pages and files. For example, `https://x.test/docs/a/docs/b.html` captures `a/docs/b`. The older placeholder `{2}` works only on the web and `{4}` only for files. If a destination uses a placeholder specific to the other scheme, the extension skips that rule for this visit.
+
+A dotted pattern such as `=docs.v1/*.html` matches a directory named `docs.v1` on disk and only the host `docs.v1` on the web. Check the draft test for the available placeholders for each input.
 
 Use an explicit file scheme to avoid ambiguity with multiple stars and to avoid matching web pages. For example, `=file:///*/docs/*.html####https://example.org/{2}` numbers stars strictly from left to right. In that pattern `{1}` includes the parent directories. Reference only the parts you intend to send and check the draft result first.
 :::
@@ -95,7 +98,7 @@ Use an explicit file scheme to avoid ambiguity with multiple stars and to avoid 
 
 ::: details Comments and punctuation in older rules
 
-Existing headings such as `#### Section 1` still work. Text immediately after four hashes or an address such as `#### https://example.org` triggers a missing-source error. Start new comments with one hash and a space.
+You can keep, move or restore headings such as `#### Section 1`, `####Docs` and `#### docs.example.com` from your saved rules or the previous version. New lines such as `####Docs` or `#### https://example.org` trigger a missing-source error. Start new comments with one hash and a space, as in `# Docs`.
 
 Punctuation in a host or path matches literally. For example, `old-domain.com/*` cannot match `old-domainXcom/docs`. The question mark in `=old.example/path?value=foo` is required even though the scheme is omitted. After an upgrade, review rules that depended on regular expression behavior.
 :::

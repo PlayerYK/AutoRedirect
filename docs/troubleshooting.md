@@ -19,7 +19,7 @@ You can also save with `Ctrl+S` (`⌘S` on macOS). If the count is zero, check w
 
 ## A URL doesn’t match or other pages redirect too {#unmatched}
 
-1. In **Test draft → Single**, paste the original URL and select **Test**. Check the scheme, host, port, trailing slash and query. `/docs` and `/docs/` can give different results.
+1. In **Test draft → Single**, paste the original URL and select **Test**. Tests assume HTTPS if you omit the scheme. Include `http://` to test HTTP. Check the host, port, trailing slash and query. `/docs` and `/docs/` can give different results.
 2. If an unexpected page redirects, select **Matched line N** to check the rule. Short patterns may also match text in another site’s query. To move only one page, put `=` before its full address, as in `=https://app.example.com/start`.
 3. In **Batch**, test a URL that should redirect and another that should stay unchanged. For the domain migration example, **No match** on the second line is the expected result.
 
@@ -61,6 +61,7 @@ With one destination, a real file visit adds or updates the timestamp parameter 
 
 ## A save is waiting for confirmation or another window saved changes {#confirmation}
 
+- **The auto redirect setting changed.** Another window changed the switch while you were saving. Your draft is still open and the save stopped. Check the switch before selecting **Save** or **Save & apply** again.
 - **Not confirmed** — Keep your draft. Select **Check again** and review the switch and active rule count. **Saved locally** means the write completed but the background process may still be confirming it. Avoid saving again while you wait.
 - **Another window saved changes** — Select **Compare**. Minus signs mark the latest saved text and plus signs mark your draft. After **Keep draft**, saving manually will overwrite the newer version. **Load saved rules** discards unsaved changes.
 - **Not saved** — Check the [errors and warnings](./configuration.md#diagnostics) below the editor. Fix or comment out invalid lines and try again. If storage is full, copy important text elsewhere first. **Save without backup** also removes any existing backup.
