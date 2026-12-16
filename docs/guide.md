@@ -1,41 +1,39 @@
-# Getting started
+---
+pageClass: first-rule
+---
 
-Install AutoRedirect from the [Chrome Web Store](https://chromewebstore.google.com/detail/edgiaaakbcjloebnmehbnfiajbhcpbcf). Click the extension icon to open Options. If there is no local configuration, the extension downloads and saves example rules based on your browser language. Review the rules and keep only the ones you need.
+# <span id="getting-started"></span>Write your first redirect rule {#first-rule}
 
-## Try a domain migration
+New installs start paused. Test the example without saving or opening a web page.
 
-Suppose a site moved from `old.example.com` to `new.example.com` and you want to keep paths and query strings. Add this line to the editor and leave it unsaved.
+## <span id="try-a-domain-migration"></span><span class="step">1.</span> Insert the migration example {#example}
+
+Click the extension icon and choose **Insert migration example**.<br>
+Already have rules? Append the example from **Templates → Domain migration**, or [replay it](./install.md#replay) from **Help** without changing your draft.
 
 ```text
 =https://old.example.com/*####https://new.example.com/{1}
 ```
 
-Open **Test Tool**, select **Batch Test** and paste these two URLs on separate lines.
+`*` captures the path and query. `{1}` puts them on the new domain. `####` separates the two sides.
 
-```text
-https://old.example.com/docs/start?lang=zh
-https://other.example.com/docs/start
-```
+## <span id="read-the-results"></span><span class="step">2.</span> Check both test results {#test}
 
-Click **Batch Test**. The first URL should resolve to `https://new.example.com/docs/start?lang=zh`. The second should not match this rule. If you see other results, use **Single Test** to inspect the matching rules and logs.
+<MigrationResults />
 
-## Save or pause
+## <span id="save-pause-and-restore"></span><span class="step">3.</span> Use your own URLs, save and enable {#save}
 
-- Tests use the current editor text without saving it or opening the destination.
-- Replace the example domains with yours. After checking the results, click **Save Configuration** or press `Ctrl+S` (`⌘S` on macOS).
-- Select one or more lines, press `Ctrl+/` (`⌘/` on macOS) to toggle comments, then save. Use the switch at the top of Options to pause all automatic redirects.
-- An empty configuration can cause the extension to reload the examples. To keep a configuration with no active rules, save a single comment line.
+Replace the example domains and test URLs, then test again. In the guide, **Use your own URLs** selects the example line. For just one page, choose [Redirect a single URL](./test-cases/index.md#single-url) under **Templates**. Remove unused examples.
 
-## Troubleshooting {#troubleshooting}
+- **Paused** — Select **Save**. Review all saved rules before enabling **Auto redirect**. If prompted after your first save, you can also choose **Later**.
+- **Already on** — Select **Save & apply** after editing. The switch never saves a draft.
 
-| Symptom | What to check |
-| --- | --- |
-| Chrome searches for the address | Try a complete URL starting with `https://` or `http://`. |
-| Other pages redirect too | A short pattern may also match a path or query. For one specific page, use `=` and the complete URL. |
-| Several destinations appear | Inspect the matched rules on the choice page. Comment out broad rules. Changing the order still leaves them active. |
-| A local file stays open | Enable **Allow access to file URLs** in Chrome's extension details and check the file path. |
-| A page redirects repeatedly | Pause automatic redirects. Use Single Test to see whether a destination matches another rule in the chain. |
+Once applied, visit your original URL in a new tab and check the destination. If it is wrong, pause and [check your settings](./troubleshooting.md#not-working).
 
-To [report an issue](https://github.com/PlayerYK/AutoRedirect/issues), include your Chrome and extension versions, a minimal rule, the input URL, and the expected and actual results. Remove private paths and tokens first.
+### <span id="upgrading-from-an-earlier-version"></span>Upgrading {#upgrade}
 
-See the [rule reference](./configuration.md) and [worked examples](./test-cases/index.md).
+Your saved rules and switch keep their previous values. If **Test draft** is missing, [check your version](./install.md#version). New versions no longer download examples automatically.
+
+### Troubleshooting {#troubleshooting}
+
+[Saved but not redirecting](./troubleshooting.md#not-working) · [Understand test results](./troubleshooting.md#results) · [Restore a previous version](./troubleshooting.md#restore) · [Redirect loops](./troubleshooting.md#loop)

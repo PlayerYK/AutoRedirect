@@ -1,57 +1,100 @@
 # Rule examples
 
-In Options, try one block of rules at a time. Enter a URL from the table in **Test Tool** or paste one URL per line in **Batch Test**. Tests use the current editor text without saving it or visiting the URLs. See [Rule syntax](../configuration.md) for the full reference.
+Try one group at a time. Paste the rules into **Rules** and the test URLs into **Test draft → Batch**, then select **Run batch**. Tests run without saving or opening the URLs.
 
-## Match a local port exactly {#exact-match}
+The results below assume this is the only group in the editor. If you already have rules, expand a result to check which lines matched. Remove any examples you don’t need before saving.
 
-The `=` rule here matches the root URL with or without a trailing slash. Adding a path or changing the port prevents a match.
+## Redirect a single URL {#single-url}
 
-```text
-=localhost:3000####https://www.example.com
-```
-
-| Test URL | Expected result |
-| --- | --- |
-| `http://localhost:3000/` | `https://www.example.com` |
-| `http://localhost:3000/extra` | No redirect |
-| `http://localhost:3001/` | No redirect |
-
-## Match a prefix {#prefix-match}
-
-Use `^` at the start or `*` at the end. The API rule copies the rest of the path with `{1}`. The other rules use fixed destinations.
+In **Templates → Redirect a single URL**, enter the source and destination URLs, check the preview and select **Insert into draft**. Or copy this rule to move the app’s entry page from `/start` to `/welcome`.
 
 ```text
-^dev.localhost####https://development.example.com
-^api.localhost/*####https://api.example.com/{1}
-^localhost:8####https://development.example.com
-staging.internal*####https://staging.example.com
+=https://app.example.com/start####https://app.example.com/welcome
 ```
-
-| Test URL | Expected result |
-| --- | --- |
-| `https://dev.localhost/docs` | `https://development.example.com` |
-| `https://api.localhost/v1/users` | `https://api.example.com/v1/users` |
-| `http://localhost:8080` | `https://development.example.com` |
-| `https://staging.internal.example.com` | `https://staging.example.com` |
-
-## Find text anywhere in a URL {#simple-string-match}
-
-The first rule also matches `corp-hr` in a query string. The test tool can evaluate `myapp://` as text, but the extension only watches HTTP, HTTPS and local file URLs.
 
 ```text
-corp-hr####https://hr.company.com
-myapp://####https://web.myapp.com/
+https://app.example.com/start
+https://app.example.com/start?mode=preview
 ```
 
-| Test URL | Expected result |
+| Input line | Expected result |
 | --- | --- |
-| `https://corp-hr.internal.com` | `https://hr.company.com` |
-| `https://example.com/?q=corp-hr` | `https://hr.company.com` |
-| `myapp://dashboard` | `https://web.myapp.com/` |
+| 1 | `https://app.example.com/welcome` |
+| 2 | No match, URL unchanged |
 
-## Rewrite a path {#template-replace}
+The full URL after `=` must match, including any query. Matching ignores case. The extra query in the second URL prevents a match. [Can’t insert a rule?](../troubleshooting.md#generator)
 
-Each `*` captures a part of the URL. Use `{1}` for the first capture, `{2}` for the second, or repeat a placeholder to reuse a value.
+## Move a domain and keep its paths {#migration}
+
+This is the **Domain migration** template in the extension. It changes `old.example.com` to `new.example.com` and keeps paths and queries.
+
+```text
+=https://old.example.com/*####https://new.example.com/{1}
+```
+
+```text
+https://old.example.com/docs/start?lang=zh
+https://other.example.com/docs/start
+```
+
+| Input line | Expected result |
+| --- | --- |
+| 1 | `https://new.example.com/docs/start?lang=zh` |
+| 2 | No match, URL unchanged |
+
+Here `*` captures `docs/start?lang=zh` and `{1}` inserts it into the new URL. Replace both domains and the test inputs with yours before [saving and checking the result](../guide.md#save).
+
+## Switch to a staging site {#environment}
+
+Select **Switch environments** under **Templates** to insert this rule. It maps the app’s HTTPS pages to the same paths on staging.
+
+```text
+=https://app.example.com/*####https://staging.example.com/{1}
+```
+
+```text
+https://app.example.com/reports
+https://other.example.com/reports
+```
+
+| Input line | Expected result |
+| --- | --- |
+| 1 | `https://staging.example.com/reports` |
+| 2 | No match, URL unchanged |
+
+This rule also matches `/start` from the first example. Use the [single-page rule](#single-url) to move just one page.
+
+## Extract the destination from a link {#smart-url-extraction}
+
+Leave the target empty to decode the text after the match. The first rule is the **Unwrap a link** template.
+
+```text
+go.example.com/?target=####
+link.zhihu.com/?target=####
+weixin110.qq.com/cgi-bin/readtemplate?t=safety/index&url=####
+```
+
+```text
+https://go.example.com/?target=https%3A%2F%2Fexample.org%2Fhelp
+https://go.example.com/about
+https://link.zhihu.com/?target=https%3A%2F%2Fexample.com%2Fdocs
+https://weixin110.qq.com/cgi-bin/readtemplate?t=safety/index&url=https%3A%2F%2Fexample.com%2Fpage%3Fid%3D123
+https://link.zhihu.com/?target=
+```
+
+| Input line | Expected result |
+| --- | --- |
+| 1 | `https://example.org/help` |
+| 2 | No match, URL unchanged |
+| 3 | `https://example.com/docs` |
+| 4 | `https://example.com/page?id=123` |
+| 5 | No match, URL unchanged |
+
+Decoding runs once and includes any trailing parameters. Check the full destination, especially its hostname, before enabling. [See what gets extracted](../configuration.md#extract).
+
+## Rewrite a path with a template {#template-replace}
+
+Each `*` captures text. Use `{1}` and `{2}` to insert those values from left to right. Repeat a placeholder to reuse a value.
 
 ```text
 old-domain.com/*####new-domain.com/{1}
@@ -59,30 +102,27 @@ example.com/*/page/*####https://newsite.com/{1}/newpage/{2}
 user.com/profile/*####newuser.com/{1}/dashboard/{1}
 ```
 
-| Test URL | Expected result |
-| --- | --- |
-| `https://old-domain.com/path/to/page` | `https://new-domain.com/path/to/page` |
-| `http://example.com/user/page/settings` | `https://newsite.com/user/newpage/settings` |
-| `https://user.com/profile/alice` | `https://newuser.com/alice/dashboard/alice` |
-
-## Extract an encoded URL {#smart-url-extraction}
-
-Leave the destination empty after `####`. The engine tries to decode everything after the matched text, including any extra parameters. An empty remainder produces no destination.
-
 ```text
-link.zhihu.com/?target=####
-weixin110.qq.com/cgi-bin/readtemplate?t=safety/index&url=####
+https://old-domain.com/path/to/page
+https://old-domain.com/docs?lang=zh
+https://search.example.org/?q=https://old-domain.com/docs
+http://example.com/user/page/settings
+https://user.com/profile/alice
 ```
 
-| Test URL | Expected result |
+| Input line | Expected result |
 | --- | --- |
-| `https://link.zhihu.com/?target=https%3A%2F%2Fexample.com%2Fdocs` | `https://example.com/docs` |
-| `https://weixin110.qq.com/cgi-bin/readtemplate?t=safety/index&url=https%3A%2F%2Fexample.com%2Fpage%3Fid%3D123` | `https://example.com/page?id=123` |
-| `https://link.zhihu.com/?target=` | No redirect |
+| 1 | `https://new-domain.com/path/to/page` |
+| 2 | `https://new-domain.com/docs?lang=zh` |
+| 3 | No match, URL unchanged |
+| 4 | `https://newsite.com/user/newpage/settings` |
+| 5 | `https://newuser.com/alice/dashboard/alice` |
 
-## Map local files to web pages {#local-file}
+The first two inputs keep HTTPS. The trailing `*` makes the first rule a prefix match, so the old domain inside the third input’s query stays untouched. [Check capture numbers](../configuration.md#captures).
 
-The test tool accepts file paths even if the files do not exist. To test in a tab, enable file URL access in the extension details and open a real file. For a single destination, the extension adds a timestamp in the `t` query parameter.
+## Map a local file to a web page {#local-file}
+
+Draft tests check the URL even when the file does not exist. To try a real file, [check file access](../troubleshooting.md#files) first.
 
 ```text
 =file:///Downloads/full/test_local.html####https://www.example.com/full/
@@ -91,18 +131,27 @@ The test tool accepts file paths even if the files do not exist. To test in a ta
 *demo_local.html$####https://www.example.com/demo/
 ```
 
-| Test URL | Expected result |
+```text
+file:///Downloads/full/test_local.html
+file:///Users/alice/dev/webapp/pickone/index.html
+file:///work/ChromeStore/localfile/options.html
+file:///tmp/demo_local.html
+file:///tmp/demo_local.txt
+```
+
+| Input line | Expected result |
 | --- | --- |
-| `file:///Downloads/full/test_local.html` | `https://www.example.com/full/` |
-| `file:///Users/alice/dev/webapp/pickone/index.html` | `https://production.example.com/index` |
-| `file:///work/ChromeStore/localfile/options.html` | `https://www.example.com/options/` |
-| `file:///tmp/demo_local.html` | `https://www.example.com/demo/` |
+| 1 | `https://www.example.com/full/` |
+| 2 | `https://production.example.com/index` |
+| 3 | `https://www.example.com/options/` |
+| 4 | `https://www.example.com/demo/` |
+| 5 | No match, URL unchanged |
 
-The last two rules also match web URLs with the same suffix. To limit a rule to local files, include `file:///` as in the first two rules.
+Use `file:///` as in the first two rules to limit matching to files. The other two match suffixes on web URLs too. A real file visit with one destination adds or updates the [timestamp parameter `t`](../configuration.md#file-paths).
 
-## Offer multiple destinations {#multiple-results}
+## Offer several destinations for one URL {#multiple-results}
 
-The test tool lists each distinct destination once, in rule order. During navigation, the extension opens a page where you can choose one. The bare domain in `=search.local` can also match paths and subdomains.
+Give the same source several targets. The test lists distinct destinations in rule order. Visiting the URL opens a choice in the current tab.
 
 ```text
 =search.local####https://www.google.com
@@ -113,24 +162,121 @@ The test tool lists each distinct destination once, in rule order. During naviga
 ^search.localhost####https://www.yahoo.com
 ```
 
-| Test URL | Expected result |
+```text
+http://search.local/
+http://search.localhost/query
+https://research.com/search-results
+```
+
+| Input line | Expected result |
 | --- | --- |
-| `http://search.local/` | Google, Bing and Yahoo as choices |
-| `http://search.localhost/query` | Google, Bing and Yahoo as choices |
-| `https://research.com/search-results` | No redirect |
+| 1 | Choose between Google, Bing and Yahoo |
+| 2 | Choose between Google, Bing and Yahoo |
+| 3 | No match, URL unchanged |
 
-## Match a suffix {#suffix-match}
+Expand **Full address and matching rule** to inspect each option. The bare domain `=search.local` can also match paths and subdomains. [Troubleshoot unexpected choices](../troubleshooting.md#multiple).
 
-Start the pattern with `*` or end it with `$`. A query string after `config.json` changes the end of the URL.
+## Match the home page on a local port {#exact-match}
+
+Match the HTTP and HTTPS home pages on `localhost:3000`. The trailing `/` at the root is optional.
+
+```text
+=localhost:3000####https://www.example.com
+```
+
+```text
+http://localhost:3000/
+http://localhost:3000/extra
+http://localhost:3001/
+```
+
+| Input line | Expected result |
+| --- | --- |
+| 1 | `https://www.example.com` |
+| 2 | No match, URL unchanged |
+| 3 | No match, URL unchanged |
+
+Adding a path or changing the port prevents a match. Use `=http://localhost:3000/` to restrict the rule to HTTP.
+
+## Route requests by URL prefix {#prefix-match}
+
+Use a leading `^` or a trailing `*`. The second rule keeps the API path with `{1}`. The other three have fixed targets.
+
+```text
+^dev.localhost####https://development.example.com
+^api.localhost/*####https://api.example.com/{1}
+^localhost:8####https://development.example.com
+staging.internal*####https://staging.example.com
+```
+
+```text
+https://dev.localhost/docs
+https://api.localhost/v1/users
+http://localhost:8080
+https://staging.internal.example.com
+http://localhost:9000/
+```
+
+| Input line | Expected result |
+| --- | --- |
+| 1 | `https://development.example.com` |
+| 2 | `https://api.example.com/v1/users` |
+| 3 | `https://development.example.com` |
+| 4 | `https://staging.example.com` |
+| 5 | No match, URL unchanged |
+
+`^localhost:8` also matches ports such as `8000`. Use `^http://localhost:8080/` to pin the scheme, host and port.
+
+## Find text anywhere in a URL {#simple-string-match}
+
+The first rule matches URLs containing `corp-hr` in the host, path or query string.
+
+```text
+corp-hr####https://hr.company.com
+myapp://####https://web.myapp.com/
+```
+
+```text
+https://corp-hr.internal.com
+https://example.com/?q=corp-hr
+myapp://dashboard
+https://example.com/?q=hr
+```
+
+| Input line | Expected result |
+| --- | --- |
+| 1 | `https://hr.company.com` |
+| 2 | `https://hr.company.com` |
+| 3 | `https://web.myapp.com/` (simulation only) |
+| 4 | No match, URL unchanged |
+
+The third input uses a custom scheme and works only in simulations. AutoRedirect watches HTTP, HTTPS and permitted file URLs. [Check which visits trigger redirects](../configuration.md#navigation).
+
+## Match a file name or URL suffix {#suffix-match}
+
+Start with `*` or end with `$`. Query parameters or text after the file name change the suffix.
 
 ```text
 *.localprod####https://production.example.com
 *config.json$####https://config.example.com
 ```
 
-| Test URL | Expected result |
+```text
+http://test.localprod
+https://cdn.example.com/app-config.json
+https://cdn.example.com/app-config.json?v=2
+https://cdn.example.com/config.json.backup
+```
+
+| Input line | Expected result |
 | --- | --- |
-| `http://test.localprod` | `https://production.example.com` |
-| `https://cdn.example.com/app-config.json` | `https://config.example.com` |
-| `https://cdn.example.com/app-config.json?v=2` | No redirect |
-| `https://cdn.example.com/config.json.backup` | No redirect |
+| 1 | `https://production.example.com` |
+| 2 | `https://config.example.com` |
+| 3 | No match, URL unchanged |
+| 4 | No match, URL unchanged |
+
+A suffix can match across sites. Use a [full URL pattern](../configuration.md#patterns) to restrict a rule to one site.
+
+---
+
+[Rule syntax](../configuration.md) · [Troubleshooting](../troubleshooting.md) · [Full example file](https://playeryk.github.io/AutoRedirect/example_config.en.txt)
