@@ -1,0 +1,34 @@
+Keep using your bookmarks when a website moves. Tell Auto Redirect where an old link should go, then turn on redirects. The next time you open that link, Chrome takes you to the new page in the same tab.
+
+Redirect one link or a whole site
+
+• If your team replaces a form, enter the old and new URLs so links in old messages open the latest version.
+• If a site changes domains but keeps the same paths, one rule can take you to each bookmarked article on the new site.
+• If you read a guide in two languages, set up both destinations and choose a language each time you open the link.
+
+Preview before you enable redirects
+
+Use “Test draft” to check one URL or a list of links. See where each one leads and which ones stay unchanged. The preview runs without opening any pages. If a result looks wrong, click the line number to jump to the matching rule.
+
+Set up your first redirect
+
+1. Click the extension icon and choose “Redirect a single URL.”
+2. Enter the full source and destination URLs. Check the preview and select “Insert into draft.”
+3. Click “Save.” Auto Redirect starts paused, so saving your rule alone won’t change where links open.
+4. Review all saved rules, then turn on “Auto redirect.” Open the original link in a new tab to check the result.
+
+Pause redirects anytime without losing your rules. To undo your last change, open “Previous” and compare the two versions. Load the earlier version into your draft and save.
+
+Did the test work but the link still opens the old page?
+
+Tests use your current draft. When you browse, Auto Redirect uses your saved rules. Check the toolbar for paused redirects or unsaved changes. If redirects are already on, click “Save & apply” after editing a rule.
+
+Privacy
+
+Your rules stay on your device. Auto Redirect matches URLs in your browser and doesn’t send your rules or browsing history to the developer. When you follow a redirect, the original site may already have received your request, and the destination site can see the path and query parameters in the new URL.
+
+Getting started
+https://playeryk.github.io/AutoRedirect/guide.html
+
+Report an issue
+https://github.com/PlayerYK/AutoRedirect/issues

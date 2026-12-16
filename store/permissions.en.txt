@@ -1,0 +1,25 @@
+Single purpose
+
+Redirect a page in its current tab to the destination specified or selected by the user when the page matches a saved URL rule. Editing, simulation and choosing a destination support this single purpose.
+
+tabs
+
+Before completing an asynchronous redirect, the extension checks the initiating tab's current or pending URL to confirm it is still on the expected navigation or on this extension's choice page. A user can navigate away to a page outside the granted host patterns while a decision is pending. Detecting that change lets the extension discard stale redirects and choices instead of overwriting a newer visit. Tab-specific state is cleared on tab closure. The extension does not build a browsing history database.
+
+storage
+
+chrome.storage.local stores rules, the on/off setting, revision and save identifiers, and up to one timestamped previous version for persistence, save verification and recovery. Where available, chrome.storage.session temporarily retains per-tab redirect chains, choices and one-time bypass state to validate navigation and prevent loops across service worker restarts. This data is not synced across devices.
+
+webRequest
+
+Observe start, completion and error events for top-level HTTP and HTTPS page requests. The URL, request ID, method, initiator and tab ID allow the extension to associate a visit with the correct tab, distinguish redirect steps and discard stale state. The extension does not read request bodies, response bodies or page content. It does not use blocking interception. The original server may receive the request.
+
+Host permissions
+
+http://*/* and https://*/* allow matching top-level navigations against user-defined source patterns on local development servers, intranet sites and public websites. Users can specify any domain or match paths, suffixes and wildcards across domains. A fixed list of sites cannot cover those rules. Redirects must work when the page is visited without a toolbar click for every visit.
+
+file://*/* lets the extension recognize local file URLs opened by the user and map their paths to destinations. Chrome's separate file URL access setting must be enabled. The extension does not scan directories or read file contents. A destination may receive path segments that the user's rule places in its URL.
+
+Does the extension use remote code?
+
+No. All executable scripts, the matching engine and built-in examples ship in the submitted package. The extension does not download or execute remote code or automatically fetch rules. Help links open static documentation at the user's request. Destination pages load as normal browser navigations.
