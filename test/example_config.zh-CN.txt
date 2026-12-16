@@ -1,78 +1,63 @@
-# AutoRedirect 配置示例
-# 以#开头的行会被当做注释忽略
-# ===== 规则说明 =====
-# https://playeryk.github.io/AutoRedirect/
+# AutoRedirect 规则示例
+# 每行一条规则。注释单独占一行，以 # 开头。
+# https://playeryk.github.io/AutoRedirect/zh/
 
-# ===== 精确匹配模式（推荐，最安全） =====
-# 使用 = 前缀，只匹配完全相同的URL，避免误触发
-# 适用于特定域名或完整URL的重定向
+# 用 = 精确匹配。下例匹配 localhost:3000 的 HTTP 或 HTTPS 根路径。
 =localhost:3000####https://www.example.com
 
-# ===== 开头匹配模式（推荐格式） =====
-# 使用标准域名格式，避免被浏览器当作搜索词
-# 推荐使用 .localhost、.local 或带端口的localhost
+# 用 ^ 开头或用 * 结尾可匹配网址前缀。
+# 要限定主机，可写明协议和域名后的斜杠，如 ^https://dev.localhost/。
 ^dev.localhost####https://development.example.com
 ^api.localhost/*####https://api.example.com/{1}
 ^localhost:8####https://development.example.com
 staging.internal*####https://staging.example.com
 
-# ===== URL模板替换功能 =====
-# 使用 * 通配符和 {1}, {2}, {3} 等占位符进行URL重写
-# 基础域名替换：将old-domain.com的所有路径转移到new-domain.com
+# 在目标模板中，用 {1}、{2} 等依次引用从左到右各个 * 匹配的内容。
+# 目标域名省略协议时，来源为 HTTP 就沿用 HTTP，其他情况使用 HTTPS。
 old-domain.com/*####new-domain.com/{1}
-# 复杂路径重写：重新组织URL结构
 example.com/*/page/*####https://newsite.com/{1}/newpage/{2}
-# 重复使用占位符：同一个捕获组可以多次使用
+# 同一个占位符可以重复使用。
 user.com/profile/*####newuser.com/{1}/dashboard/{1}
 
-# ===== 自动URL提取功能 =====
-# 目标URL为空，用于自动提取和解码URL参数
-# 自动跳过中间跳转页面，直达目标网站
+# 目标留空时，提取匹配部分之后的全部内容，尝试进行一次 URL 解码。
+# 目标网址参数应放在最后，后续参数也会被提取。
 link.zhihu.com/?target=####
 weixin110.qq.com/cgi-bin/readtemplate?t=safety/index&url=####
 
-# ===== 精确本地文件重定向 =====
-# 完整file://协议路径匹配（最精确的匹配方式）
+# 重定向本地文件前，请在 Chrome 的扩展程序详情页开启“允许访问文件网址”。
 =file:///Downloads/full/test_local.html####https://www.example.com/full/
 
-# ===== 跨用户本地文件重定向 =====
-# 跨用户通用的本地开发环境映射（精确匹配，避免与其他规则冲突）
+# 这里的 {3} 对应 pickone/ 与 .html 之间的路径。
 =file:///Users/*/dev/*/pickone/*.html####https://production.example.com/{3}
 
-# ===== 特定项目本地文件重定向 =====
-# ChromeStore项目的本地文件重定向（更具体的路径匹配）
+# 下面两条结尾匹配规则也适用于网页。这里的 {2} 对应 localfile/ 与 .html 之间的路径。
 *ChromeStore/localfile/*.html$####https://www.example.com/{2}/
 
-# ===== 通用本地文件重定向 =====
-# 基础文件重定向（结尾匹配，用于其他项目）
+# 匹配任何以 demo_local.html 结尾的网址。
 *demo_local.html$####https://www.example.com/demo/
 
-# ===== 特殊场景配置（谨慎使用） =====
-# 以下规则仅适用于特殊场景，在隔离环境中相对安全
-# 适用于：企业内网、自定义协议等
+# 配置内网快捷方式时，也要检查是否会误匹配外部网站。
 
-# 企业内网环境（统一命名规范）
+# internal-* 匹配开头，corp-hr 和 corp-finance 可以出现在网址的任意位置。
 internal-*####https://gateway.company.com/redirect?to={1}
 corp-hr####https://hr.company.com
 corp-finance####https://finance.company.com
 
-# 自定义应用协议（协议隔离）
+# 以下自定义协议仅供测试工具模拟匹配。扩展不会监听这两种协议的导航。
 myapp://####https://web.myapp.com/
 electron-app://####https://app.example.com/
 
-# ===== 多结果选择测试 =====
-# 当一个URL匹配多个规则时，会显示选择页面让用户选择
-# 使用安全的精确匹配和开头匹配格式
+# 多条规则产生不同目标网址时，扩展会显示选择页。
+# 省略协议的 =search.local 也能匹配子域名、端口和路径。
 =search.local####https://www.google.com
 =search.local####https://www.bing.com
 =search.local####https://www.yahoo.com
-# 或者使用开头匹配的安全格式：
+# 用开头匹配提供同样的三个选项。
 ^search.localhost####https://www.google.com
 ^search.localhost####https://www.bing.com
 ^search.localhost####https://www.yahoo.com
 
-# ===== 结尾匹配模式 =====
-# 使用 * 前缀或 $ 后缀，匹配以指定字符串结尾的URL
+# 用 * 开头或用 $ 结尾可匹配网址后缀。网址末尾的查询参数也会影响匹配。
 *.localprod####https://production.example.com
 *config.json$####https://config.example.com
 

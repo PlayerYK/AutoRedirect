@@ -1,48 +1,20 @@
-**AutoRedirect** 是一个基于 Manifest V3 的 Chrome URL 重定向扩展，用于开发环境切换、域名迁移和跳转链接优化。
+AutoRedirect 让你在 Chrome 中用文本规则控制网址跳转。你可以切换开发服务器、迁移域名并保留路径，或在打开本地文件时跳到对应的在线预览页。
 
-## 核心功能
+## 主要功能
 
-- **多种匹配模式** — 精确匹配、前缀、后缀、通配符，覆盖各种场景。
-- **URL 模板替换** — 使用 `{1}`, `{2}` 等占位符进行路径重写和域名迁移。
-- **URL 提取** — 自动从中间跳转页提取真实链接，一步直达。
-- **本地文件映射** — 将本地 `file://` 路径重定向到远程服务器。
-- **多结果选择** — 一条规则匹配多个目标时提供选择页面。
-- **批量测试** — 内置批量 URL 测试工具，快速验证规则是否正确。
+- 按完整网址、开头、结尾或包含的文字匹配。
+- 用 * 捕获网址片段，用 {1}、{2} 在目标地址中复用。
+- 从中转链接中提取编码后的目标网址。
+- 多条规则产生不同目标时，自行选择要打开的页面。
+- 保存前先验证单个网址或批量测试多个网址。
+- 暂停自动跳转时保留已有规则。
 
 ## 使用示例
 
-```
-# 精确匹配：本地端口 → 开发服务器
-=localhost:3000####https://dev.example.com
+=https://old.example.com/*####https://new.example.com/{1}
 
-# 域名迁移：保持路径不变
-old-domain.com/*####https://new-domain.com/{1}
+使用这条规则后，访问 https://old.example.com/docs/start 会跳转到 https://new.example.com/docs/start。点击扩展图标，在「测试工具」中即可验证。
 
-# URL 提取：跳过知乎外链中间页
-link.zhihu.com/?target=####
+## 相关链接
 
-# 后缀匹配：本地文件 → 在线版本
-*demo_local.html$####https://www.example.com/demo/
-```
-
-## 适用场景
-
-- **开发者** — 在本地、开发、测试、生产环境间快速切换。
-- **站长** — 批量处理域名迁移和 URL 重组。
-- **日常用户** — 跳过广告页和跳转中间页。
-
-## 文档
-
-完整使用指南和更多配置示例：[https://playeryk.github.io/AutoRedirect/](https://playeryk.github.io/AutoRedirect/)
-
-## 最近更新
-
-- 全新设计的选项页面，更清晰的视觉风格
-- 新增批量 URL 测试工具，支持同时验证多条规则
-- 规则编辑器增强：行号、语法高亮、错误行提示、注释切换
-
-## 链接
-
-- GitHub: [https://github.com/PlayerYK/AutoRedirect](https://github.com/PlayerYK/AutoRedirect)
-- 问题反馈: [https://github.com/PlayerYK/AutoRedirect/issues](https://github.com/PlayerYK/AutoRedirect/issues)
-
+[使用文档](https://playeryk.github.io/AutoRedirect/zh/) · [源代码](https://github.com/PlayerYK/AutoRedirect) · [反馈问题](https://github.com/PlayerYK/AutoRedirect/issues)

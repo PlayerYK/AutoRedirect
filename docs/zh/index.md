@@ -2,27 +2,28 @@
 layout: home
 
 hero:
-  name: "AutoRedirect"
-  text: "自动重定向扩展"
-  tagline: 让URL跳转更简单高效，提升您的浏览体验
+  name: AutoRedirect
+  text: Chrome 网址重定向扩展
+  tagline: 写一条规则，用常访问的网址测试，确认结果后再保存。
   image:
     src: /images/logo.png
-    alt: AutoRedirect Logo
+    alt: AutoRedirect
   actions:
     - theme: brand
       text: 快速上手
       link: /zh/guide
     - theme: alt
-      text: 立即下载
+      text: 查看示例
+      link: /zh/test-cases/
+    - theme: alt
+      text: Chrome 应用商店
       link: https://chromewebstore.google.com/detail/edgiaaakbcjloebnmehbnfiajbhcpbcf
 
 features:
-  - title: 强大的匹配引擎
-    details: 支持精确、前缀、后缀、通配符等多种匹配方式，满足各种复杂重定向需求。
-  - title: URL提取
-    details: 自动从跳转链接中提取并解码目标URL，跳过中间页，一键直达。
-  - title: 本地文件映射
-    details: 轻松将本地开发文件路径映射到远程服务器，极大提升前端开发效率。
-  - title: 灵活的规则配置
-    details: 纯文本配置，易于读写和分享。支持注释和多目标选择，管理规则更轻松。
---- 
+  - title: 切换环境
+    details: 将指定的本地地址转到测试服务器，或在迁移域名时保留路径和查询参数。
+  - title: 提取目标网址
+    details: 如果链接里已有编码后的目标地址，可以解码并跳过中转页。
+  - title: 选择跳转目标
+    details: 为同一个网址配置多个目标，访问时再选择要打开的页面。
+---

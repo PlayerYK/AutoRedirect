@@ -2,12 +2,13 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
 const DIST_DIR = path.join(__dirname, 'dist');
 const SRC_DIR = path.join(__dirname, 'src');
 const MANIFEST_PATH = path.join(SRC_DIR, 'manifest.json');
 const PACKAGE_PATH = path.join(__dirname, 'package.json');
+const LOCK_PATH = path.join(__dirname, 'package-lock.json');
 
 const EXCLUDE_PATTERNS = ['.DS_Store', '__MACOSX', '.swp', '~'];
 
@@ -23,7 +24,7 @@ function getVersion() {
 }
 
 /**
- * 递增版本号并同步写入 manifest.json 和 package.json
+ * 以 manifest.json 为准，同步 npm 项目和锁文件中的根版本号。
  * @param {'major'|'minor'|'patch'} [part='patch']
  * @returns {string} 新版本号
  */
@@ -31,6 +32,7 @@ function bumpVersion(part) {
   part = part || 'patch';
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
   const pkg = JSON.parse(fs.readFileSync(PACKAGE_PATH, 'utf8'));
+  const lock = fs.existsSync(LOCK_PATH) ? JSON.parse(fs.readFileSync(LOCK_PATH, 'utf8')) : null;
 
   const old = manifest.version;
   const segs = old.split('.').map(Number);
@@ -47,6 +49,11 @@ function bumpVersion(part) {
 
   fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
   fs.writeFileSync(PACKAGE_PATH, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
+  if (lock) {
+    lock.version = next;
+    if (lock.packages?.['']) lock.packages[''].version = next;
+    fs.writeFileSync(LOCK_PATH, JSON.stringify(lock, null, 2) + '\n', 'utf8');
+  }
 
   console.log(`🔖 版本号 ${old} → ${next}  (${part})`);
   return next;
@@ -56,30 +63,22 @@ function shouldExclude(name) {
   return EXCLUDE_PATTERNS.some(p => name.includes(p));
 }
 
-/** 递归删除目录 */
-function rmDir(dir) {
-  if (!fs.existsSync(dir)) return;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) rmDir(full); else fs.unlinkSync(full);
-  }
-  fs.rmdirSync(dir);
-}
-
 /** 递归复制目录，跳过排除文件 */
 function copyDir(src, dest) {
+  let count = 0;
   fs.mkdirSync(dest, { recursive: true });
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
     if (shouldExclude(entry.name)) continue;
     const s = path.join(src, entry.name);
     const d = path.join(dest, entry.name);
-    if (entry.isDirectory()) copyDir(s, d); else fs.copyFileSync(s, d);
+    if (entry.isDirectory()) {
+      count += copyDir(s, d);
+    } else {
+      fs.copyFileSync(s, d);
+      count++;
+    }
   }
-}
-
-function checkZipCommand() {
-  try { execSync('which zip', { stdio: 'ignore' }); return true; }
-  catch { return false; }
+  return count;
 }
 
 // ── commands ──
@@ -88,44 +87,33 @@ function checkZipCommand() {
  * build：bump 版本 → 清空 dist → 复制 src 到 dist/
  * 输出目录固定为 dist/，不带版本号子目录，方便直接加载调试。
  */
-function build(options) {
-  options = options || {};
-  bumpVersion(options.bumpPart || 'patch');
-
-  const version = getVersion();
-
+function build(options = {}) {
+  const version = bumpVersion(options.bumpPart);
   console.log(`🔨 Build v${version}`);
 
-  if (fs.existsSync(DIST_DIR)) {
-    rmDir(DIST_DIR);
-    console.log('🗑️  已清空 dist/');
-  }
-
-  copyDir(SRC_DIR, DIST_DIR);
-
-  const count = execSync(`find "${DIST_DIR}" -type f | wc -l`).toString().trim();
+  fs.rmSync(DIST_DIR, { recursive: true, force: true });
+  const count = copyDir(SRC_DIR, DIST_DIR);
   console.log(`✅ 已输出 ${count} 个文件到 dist/`);
+  return version;
 }
 
 /**
  * package：bump 版本 → 清空 dist → 复制 src 到 dist/ → 打带版本号的 zip
  */
 function pack(options) {
-  options = options || {};
-
-  build(options);
-
-  const version = getVersion();
-  const zipName = `AutoRedirect-${version}.zip`;
-  const zipPath = path.join(DIST_DIR, zipName);
-
-  if (!checkZipCommand()) {
+  // 先确认工具可用，避免缺少 zip 时升版并清空已有产物。
+  try {
+    execFileSync('zip', ['-v'], { stdio: 'ignore' });
+  } catch {
     console.error('❌ 系统未安装 zip 命令');
     process.exit(1);
   }
 
+  const version = build(options);
+  const zipName = `AutoRedirect-${version}.zip`;
+  const zipPath = path.join(DIST_DIR, zipName);
   console.log(`📦 打包 ${zipName}...`);
-  execSync(`cd "${DIST_DIR}" && zip -r "${zipPath}" . -x "*.DS_Store" -x "__MACOSX/*" -x "AutoRedirect-*.zip"`, { stdio: 'inherit' });
+  execFileSync('zip', ['-r', zipName, '.', '-x', 'AutoRedirect-*.zip'], { cwd: DIST_DIR, stdio: 'inherit' });
 
   if (!fs.existsSync(zipPath)) {
     console.error('❌ 打包失败');
@@ -148,8 +136,8 @@ function main() {
 AutoRedirect 构建工具
 
 命令:
-  node build.js              编译：bump 版本 + 清空 dist + 复制 src 到 dist/
-  node build.js package      发布：编译 + 打 AutoRedirect-<version>.zip
+  node build.js              递增版本号，清空 dist/ 并复制 src/ 到 dist/
+  node build.js package      完成上述构建并生成 dist/AutoRedirect-<version>.zip
 
 选项:
   --patch     递增补丁版本 x.y.Z（默认）
@@ -159,6 +147,7 @@ AutoRedirect 构建工具
 npm scripts:
   npm run build              等同 node build.js
   npm run package            等同 node build.js package
+  npm run pack               等同 npm run package
 `);
     return;
   }

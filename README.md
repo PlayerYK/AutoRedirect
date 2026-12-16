@@ -1,60 +1,27 @@
-[简体中文](./README.zh-CN.md)
-
 # AutoRedirect
 
-[Chrome Web Store](https://chrome.google.com/webstore/detail/autoredirect/edgiaaakbcjloebnmehbnfiajbhcpbcf) · [Documentation](https://playeryk.github.io/AutoRedirect/)
+[简体中文](./README.zh-CN.md) · [Chrome Web Store](https://chromewebstore.google.com/detail/edgiaaakbcjloebnmehbnfiajbhcpbcf) · [Documentation](https://playeryk.github.io/AutoRedirect/) · [Report an issue](https://github.com/PlayerYK/AutoRedirect/issues)
 
-**AutoRedirect** is a Chrome extension for automatic URL redirection, built on Manifest V3. It handles environment switching, domain migration, redirect link extraction, and local file mapping.
+AutoRedirect is a Manifest V3 Chrome extension that redirects page visits using plain-text rules. You can switch development environments, move a site while keeping its paths, extract a destination from a link, or map a local file to a web page.
 
-## Features
+## Try a rule
 
-- **Multiple matching modes** — Exact, prefix, suffix, and wildcard patterns.
-- **URL templates** — Rewrite paths with `{1}`, `{2}` placeholders for domain migration.
-- **URL extraction** — Skip intermediate redirect pages (Zhihu, WeChat, etc.) and go straight to the target.
-- **Local file mapping** — Redirect `file://` paths to remote servers.
-- **Multi-result selection** — Choose from multiple targets when a rule matches several destinations.
-- **Batch testing** — Built-in tool to verify multiple rules at once.
-- **Rule editor** — Line numbers, syntax highlighting, error indicators, and comment toggling.
+Click the extension icon and add this line in the rules editor.
 
-## Quick Start
+```text
+=https://old.example.com/*####https://new.example.com/{1}
+```
 
-1. Install from the [Chrome Web Store](https://chrome.google.com/webstore/detail/autoredirect/edgiaaakbcjloebnmehbnfiajbhcpbcf).
-2. Open the extension's Options page.
-3. Add your redirection rules.
-4. Save — rules take effect immediately.
+In **Test Tool**, try `https://old.example.com/docs/start`. The result should be `https://new.example.com/docs/start`. The editor uses the current text for tests, so you can try several URLs before you select **Save Configuration**.
 
-For full usage guide and examples, see the [documentation](https://playeryk.github.io/AutoRedirect/).
+- [Getting started](./docs/guide.md) covers editing, batch tests and troubleshooting.
+- [Rule syntax](./docs/configuration.md) covers matching, wildcards and multiple destinations.
+- [Examples](./docs/test-cases/index.md) pairs rules with test inputs and expected results.
 
-## Contributing
+## Development
 
-See the [Contributing Guide](./CONTRIBUTING.md) and [Developer Testing Guide](./test/TESTING_GUIDE.en.md).
+Load [`src/`](./src/) as an unpacked extension. Run `npm test` to check both example configurations and the engine utilities. Build and package commands change the version.
 
-## Changelog
-
-### v0.2 (Latest)
-
-**New Features**
-
-- Batch URL testing tool: validate multiple rules simultaneously
-- Rule editor enhancements: line numbers, syntax highlighting, error line indicators, comment toggling (Ctrl+/)
-- Rule statistics bar showing valid, comment, and error line counts
-
-**UI Redesign**
-
-- Redesigned options page with a cohesive neutral color palette (Tailwind Slate scale)
-- Removed all emoji from UI — cleaner, more consistent across platforms
-- Modern flat toggle switch replacing the old skeuomorphic slider
-- Clear button hierarchy: primary (blue), secondary (outline), contextual status colors
-- Unified toast notifications and error states
-
-**Security & Stability**
-
-- Fixed multiple XSS injection risks with HTML escaping and protocol whitelist
-- Fixed race condition in chose.html data loading
-- Added rule parsing cache to avoid redundant regex compilation
-- Added `tabId < 0` guard for detached requests
-- Defensive null checks in `parseRedirectRules`
-
-## License
+See [Contributing](./CONTRIBUTING.md) for setup, tests, documentation and release packaging.
 
 [MIT License](./LICENSE)

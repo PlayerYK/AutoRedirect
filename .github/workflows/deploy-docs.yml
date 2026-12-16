@@ -1,51 +1,27 @@
-# CI/CD for VitePress documentation
 name: Deploy Docs
 
 on:
   push:
-    branches:
-      - master  # Trigger the workflow on pushes to the master branch
-  workflow_dispatch:  # Allows manual triggering of the workflow
+    branches: [master]
+  workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # Not required if lastUpdated is not used
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '18'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Copy config files to docs public
-        run: |
-          mkdir -p docs/public
-          cp test/example_config.en.txt docs/public/
-          cp test/example_config.zh-CN.txt docs/public/
-
-      - name: Build VitePress site
-        run: npm run docs:build
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v4
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+          cache: npm
+      - run: npm ci
+      - run: npm run docs:build
+      - uses: actions/configure-pages@v4
+      - uses: actions/upload-pages-artifact@v3
         with:
-          # The directory where the built site is located
           path: docs/.vitepress/dist
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4 
+      - uses: actions/deploy-pages@v4

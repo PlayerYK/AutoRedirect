@@ -1,19 +1,18 @@
-_site/*
-_theme_packages/*
-.idea/*
-.vscode/*
-.cursor/*
-dist/*
-.editorconfig
-.prettierrc
+# Dependencies and generated files
+node_modules/
+/dist/
+/docs/.vitepress/cache/
+/docs/.vitepress/dist/
 
-Thumbs.db
+# Local tools and operating systems
+.idea/
+.vscode/
+.cursor/
 .DS_Store
+Thumbs.db
+*.swp
+*~
 
-!.gitkeep
-
-.rbenv-version
-.rvmrc
-
-docs/.vitepress/cache/
-docs/.vitepress/dist/
+# Local extension packages and signing keys
+*.crx
+*.pem

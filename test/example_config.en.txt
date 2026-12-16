@@ -1,78 +1,63 @@
-# AutoRedirect Configuration Examples
-# Lines starting with # will be ignored as comment
-# ===== Rule Explanation =====
+# AutoRedirect example rules
+# Write one rule per line. Put comments on their own lines starting with #.
 # https://playeryk.github.io/AutoRedirect/
 
-# ===== Exact Match Mode (Recommended, Safest) =====
-# Use = prefix to match only identical URLs, avoiding accidental triggers
-# Suitable for specific domains or complete URL redirections
+# Use = for an exact match. This rule matches the root of localhost:3000 over HTTP or HTTPS.
 =localhost:3000####https://www.example.com
 
-# ===== Prefix Match Mode (Recommended Format) =====
-# Use standard domain format to avoid being treated as search terms by browsers
-# Recommended to use .localhost, .local or localhost with port
+# For a prefix match, start with ^ or end with *.
+# To narrow the match to one host, include the scheme and slash, as in ^https://dev.localhost/.
 ^dev.localhost####https://development.example.com
 ^api.localhost/*####https://api.example.com/{1}
 ^localhost:8####https://development.example.com
 staging.internal*####https://staging.example.com
 
-# ===== URL Template Replacement Feature =====
-# Use * wildcard and {1}, {2}, {3} placeholders for URL rewriting
-# Basic domain replacement: transfer all paths from old-domain.com to new-domain.com
+# In a template, {1} and {2} reuse the text matched by the first and second * wildcards.
+# A target domain without a scheme uses HTTP for HTTP sources and HTTPS otherwise.
 old-domain.com/*####new-domain.com/{1}
-# Complex path rewriting: reorganize URL structure
 example.com/*/page/*####https://newsite.com/{1}/newpage/{2}
-# Reuse placeholders: same capture group can be used multiple times
+# Use the same capture twice.
 user.com/profile/*####newuser.com/{1}/dashboard/{1}
 
-# ===== Automatic URL Extraction Feature =====
-# Empty target URL for automatic URL parameter extraction and decoding
-# Automatically skip intermediate redirect pages, go directly to target website
+# Leave the target empty to extract everything after the match and try to URL-decode it once.
+# Put the destination last. Any later query parameters are included too.
 link.zhihu.com/?target=####
 weixin110.qq.com/cgi-bin/readtemplate?t=safety/index&url=####
 
-# ===== Exact Local File Redirection =====
-# Complete file:// protocol path matching (most precise matching method)
+# To redirect local files, enable "Allow access to file URLs" in Chrome's extension settings.
 =file:///Downloads/full/test_local.html####https://www.example.com/full/
 
-# ===== Cross-User Local File Redirection =====
-# Cross-user universal local development environment mapping (exact match, avoid conflicts with other rules)
+# Here {3} captures the path between pickone/ and .html.
 =file:///Users/*/dev/*/pickone/*.html####https://production.example.com/{3}
 
-# ===== Specific Project Local File Redirection =====
-# ChromeStore project local file redirection (more specific path matching)
+# These suffix rules also match web URLs. Here {2} captures the path between localfile/ and .html.
 *ChromeStore/localfile/*.html$####https://www.example.com/{2}/
 
-# ===== Universal Local File Redirection =====
-# Basic file redirection (suffix match, for other projects)
+# Match any URL ending in demo_local.html.
 *demo_local.html$####https://www.example.com/demo/
 
-# ===== Special Scenario Configuration (Use with Caution) =====
-# The following rules are only for special scenarios, relatively safe in isolated environments
-# Suitable for: enterprise intranet, custom protocols, etc.
+# For intranet shortcuts, check for unintended matches on public sites too.
 
-# Enterprise intranet environment (unified naming convention)
+# internal-* matches a prefix. The other two patterns match anywhere in the URL.
 internal-*####https://gateway.company.com/redirect?to={1}
 corp-hr####https://hr.company.com
 corp-finance####https://finance.company.com
 
-# Custom application protocols (protocol isolation)
+# Use these custom schemes only in the test tool. AutoRedirect does not monitor them in Chrome.
 myapp://####https://web.myapp.com/
 electron-app://####https://app.example.com/
 
-# ===== Multiple Result Selection Test =====
-# When a URL matches multiple rules, a selection page will be displayed for user choice
-# Use safe exact match and prefix match formats
+# When rules yield several distinct destinations, AutoRedirect lets you choose one.
+# Without a scheme, =search.local can also match subdomains, ports and paths.
 =search.local####https://www.google.com
 =search.local####https://www.bing.com
 =search.local####https://www.yahoo.com
-# Or use safe prefix match format:
+# Offer the same choices for a prefix match.
 ^search.localhost####https://www.google.com
 ^search.localhost####https://www.bing.com
 ^search.localhost####https://www.yahoo.com
 
-# ===== Suffix Match Mode =====
-# Use * prefix or $ suffix to match URLs ending with specified string
+# For a suffix match, start with * or end with $. A trailing query string can prevent a match.
 *.localprod####https://production.example.com
 *config.json$####https://config.example.com
 

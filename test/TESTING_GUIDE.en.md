@@ -1,92 +1,31 @@
-# Developer Testing Guide
+# Test checklist
 
-## 🎯 Purpose of This Document
+[简体中文](./TESTING_GUIDE.zh-CN.md) · [Development and packaging](../CONTRIBUTING.md) · [Examples and expected results](../docs/test-cases/index.md)
 
-This guide provides the local testing procedures and standards for **developers and contributors of the AutoRedirect project**.
+## Automated tests
 
--   **Audience**: Project contributors
--   **Goal**: To ensure the quality and consistency of code changes.
--   **User Documentation**: For end-user guides and examples, please visit our **[official documentation website](https://playeryk.github.io/AutoRedirect/)**.
+Run `npm test` at the repository root. It checks the Chinese configuration, the English configuration and the utilities in order. To run a single suite, use one of these commands.
 
----
+| Command | Coverage |
+| --- | --- |
+| `npm run test:zh` | [Chinese default rules](./example_config.zh-CN.txt) |
+| `npm run test:en` | [English default rules](./example_config.en.txt) |
+| `node test/test_utils.js` | Escaping, scheme checks, malformed input, redirect chains and configuration caching |
 
-## 📂 `/test` Directory File Structure
+Both language entry points use the inputs and expected results in [config-rules.js](./config-rules.js) with their own configuration file. Append `-- --quiet` to either language command for a summary. Include positive and negative examples for new rules. Check the entire chain when a change affects multiple steps.
 
-The `test` directory is central to local testing and contains the following key files:
+## Browser checks
 
--   **`TESTING_GUIDE.md` (This document)**
-    -   The file you are currently reading. It provides the complete process and maintenance standards for local testing.
+Load [`src/`](../src/) in a separate Chrome profile to preserve your everyday rules. Verify the draft in Test Tool first, then save the test configuration and check real navigation. The built-in tests exercise the engine without testing browser events.
 
--   **`example_config.en.txt` (English Configuration Examples)**
-    -   The **most important** testing file for English users, serving as the "Source of Truth" for all rules.
-    -   It contains the most complete and well-commented rule examples for all features in English.
-    -   **Examples in the English online documentation are derived from this file**.
+- **Matching and extraction.** Check root URLs, queries, multiple captures and empty targets against the examples. Compare Single Test with Batch Test.
+- **Navigation.** Check the original URL with redirects off. Enable redirects and check single targets, the choice page and duplicate targets. Allow access to file URLs for local files.
+- **Caching.** Change a rule that already fired, save it and check the new destination in a fresh tab. If results differ, compare the Options test log, service worker console and local storage.
+- **Search results.** With `=https://old.example.com/*####https://new.example.com/{1}`, check a results page that links to the old domain. The page should stay open until you visit the link. If Chrome redirects early, record main-frame requests and tab changes before diagnosing the cause.
 
--   **`example_config.zh-CN.txt` (Chinese Configuration Examples)**
-    -   The Chinese version of configuration examples, containing the same rules with Chinese comments.
-    -   Suitable for Chinese-speaking developers and contributors.
+## Editor caret and selection ([Issue #2](https://github.com/PlayerYK/AutoRedirect/issues/2))
 
--   **`test_config_rules.en.js` (English Test Script)**
-    -   A JavaScript test script for validating rules in `example_config.en.txt`.
-    -   Used for automated testing and validation of the English configuration examples.
-
--   **`test_config_rules.zh-CN.js` (Chinese Test Script)**
-    -   A JavaScript test script for validating rules in `example_config.zh-CN.txt`.
-    -   Used for automated testing and validation of the Chinese configuration examples.
-
-## 🧪 Local Testing Workflow
-
-### 1. Load the Local Extension
-1.  Open Chrome and navigate to `chrome://extensions/`.
-2.  Enable **"Developer mode"** in the top-right corner.
-3.  Click **"Load unpacked"**.
-4.  Select the project's `src/` directory.
-
-### 2. Use Test Rules
-1.  Open `test/example_config.en.txt` (for English) or `test/example_config.zh-CN.txt` (for Chinese).
-2.  Copy the rules corresponding to the feature you need to test.
-3.  Open the extension's "Options" page, clear any existing rules, paste the rules you copied, and save.
-
-### 3. Perform Manual Testing
-1.  In your browser, visit a URL that should trigger a redirection.
-2.  Verify that the behavior is as expected.
-3.  Check the Service Worker's console logs for detailed debugging information.
-
-### 4. Check the Rules Editor Caret and Selection (#2)
-1.  In DevTools on the Options page, temporarily add `#jump_list, .highlight-layer { font-family: Arial !important; }`.
-2.  Paste `=https://example.com/iiiiiiiiiiiiiiiiiiiiii####https://example.org/test` on a blank line without saving.
-3.  Move the caret to the end of the line. It should sit just after the last character. Select the target URL and verify that the selection runs from just after `####` to the end of the line.
-4.  Repeat with `^` and `*` in place of the leading `=`, then add enough consecutive `i` characters to test horizontal scrolling.
-
-## 🤖 Automated Rule Validation
-
-In addition to manual testing, we provide automated scripts to validate the correctness of all rules in the configuration files. This is crucial for ensuring the logical integrity of the core engine and the compatibility of the rules.
-
-### Running the Test Scripts
-Open a terminal in the project's root directory and run one of the following commands:
-
-**For English configuration:**
-```bash
-node test/test_config_rules.en.js
-```
-
-**For Chinese configuration:**
-```bash
-node test/test_config_rules.zh-CN.js
-```
-
-### Verifying the Output
-The script will test each rule from the respective configuration file and report success or failure. If all tests pass, you will see a success summary. If any tests fail, the script will print detailed error messages.
-
-**Before submitting any code (especially if you have modified the rules), please run this script to ensure all tests pass.**
-
-## 🔧 Maintenance and Contribution Standards
-
-To ensure consistency across the project's code, test cases, and external documentation, you **must** update the following files when adding or modifying features:
-
-1.  **`src/`**: Implement your feature code.
-2.  **`test/example_config.en.txt`** and **`test/example_config.zh-CN.txt`**: Add or modify the corresponding rules with clear comments in both languages. **This is the first step**.
-3.  **`test/test_config_rules.en.js`** and **`test/test_config_rules.zh-CN.js`**: Update the test scripts to keep them in sync with the configuration files.
-4.  **`docs/`**: Update the relevant pages in the VitePress online documentation to inform users of the new feature or changes.
-
-Following this process ensures the project remains healthy and maintainable. 
+1. In DevTools on the Options page, temporarily add `#jump_list, .highlight-layer { font-family: Arial !important; }`.
+2. Paste `=https://example.com/iiiiiiiiiiiiiiiiiiiiii####https://example.org/test` on a blank line without saving.
+3. Move the caret to the end of the line. It should sit just after the last character. Select the target URL and verify that the selection runs from just after `####` to the end of the line.
+4. Repeat with `^` and `*` in place of the leading `=`, then add enough consecutive `i` characters to test horizontal scrolling.

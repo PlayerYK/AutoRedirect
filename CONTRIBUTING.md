@@ -1,92 +1,52 @@
-[简体中文](./CONTRIBUTING.zh-CN.md)
+# Developing AutoRedirect
 
-# Contributing to AutoRedirect
+[简体中文](./CONTRIBUTING.zh-CN.md) · [Project overview](./README.md) · [Test checklist](./test/TESTING_GUIDE.en.md)
 
-Thank you for your interest in contributing! This guide will help you get started.
+## Get started
 
-## Development Setup
+Create a branch from `master`. With Node.js 18 or newer and npm, run the following commands at the repository root.
 
-1. **Clone** the repository:
-  ```bash
-   git clone https://github.com/PlayerYK/AutoRedirect.git
-   cd AutoRedirect
-  ```
-2. **Install dependencies** (only needed for docs):
-  ```bash
-   npm install
-  ```
-3. **Load the extension** in Chrome:
-  - Navigate to `chrome://extensions/`
-  - Enable "Developer mode"
-  - Click "Load unpacked" and select the `src/` directory
-
-## Project Structure
-
-```
-src/
-  script/
-    background.js        # Service Worker - redirect logic & lifecycle
-    redirect-engine.js   # Core matching & redirect engine
-    config-manager.js    # Config fetching, caching & storage
-    options.js           # Options page UI logic
-    chose.js             # Multi-result selection page
-    i18n.js              # Internationalization utility
-  _locales/              # i18n message files (en, zh_CN)
-  manifest.json          # Extension manifest (MV3)
-  options.html           # Options page
-  chose.html             # Multi-result selection page
-test/                    # Unit tests & example configs
-docs/                    # VitePress documentation source
-build.js                 # Build/packaging script
-```
-
-## Making Changes
-
-1. Create a feature branch from `master`.
-2. Make your changes in the `src/` directory.
-3. If you modify redirect rules logic, update the example configs and tests:
-  - `test/example_config.zh-CN.txt` / `test/example_config.en.txt`
-  - `test/test_config_rules.zh-CN.js` / `test/test_config_rules.en.js`
-4. Run the test suite before submitting:
-  ```bash
-   npm test
-  ```
-5. Update documentation in `docs/` if applicable.
-
-## Testing
-
-```bash
-# Run all tests
+```sh
+npm ci
 npm test
-
-# Run Chinese config tests only
-npm run test:zh
-
-# Run English config tests only
-npm run test:en
 ```
 
-For detailed testing guidance, see the [Developer Testing Guide](./test/TESTING_GUIDE.en.md).
+The extension runs directly from plain JavaScript. Open `chrome://extensions/`, enable **Developer mode**, choose **Load unpacked** and select [`src/`](./src/). Reload the extension and reopen Options after editing. Local development needs no version bump.
 
-## Code Style
+## Where to make changes
 
-- Use `const`/`let` over `var` for new code.
-- All user-facing strings must use `chrome.i18n.getMessage()` with keys in both `en` and `zh_CN` message files.
-- Escape all dynamic content before DOM insertion using `RedirectEngine.escapeHtml()`.
-- Keep the extension lightweight with zero external runtime dependencies.
+| Task | Files |
+| --- | --- |
+| Permissions, version and entry points | [manifest.json](./src/manifest.json) |
+| Navigation, extension status and multiple destinations | [background.js](./src/script/background.js) |
+| Patterns, template replacement and redirect chains | [redirect-engine.js](./src/script/redirect-engine.js) |
+| In-memory cache, local storage and default rules | [config-manager.js](./src/script/config-manager.js) |
+| Options and the built-in test tool | [options.html](./src/options.html) and [options.js](./src/script/options.js) |
+| Destination selection | [chose.html](./src/chose.html) and [chose.js](./src/script/chose.js) |
+| Interface localization | [i18n.js](./src/script/i18n.js) and [messages](./src/_locales/) |
 
-## Submitting a Pull Request
+## Verify changes
 
-1. Ensure all tests pass (`npm test`).
-2. Write a clear PR description explaining **what** changed and **why**.
-3. Keep PRs focused - one feature or fix per PR.
+- For rule or template changes, update the [English examples](./test/example_config.en.txt), [Chinese examples](./test/example_config.zh-CN.txt), [shared test cases](./test/config-rules.js) and both versions of the rule documentation. Keep active rules in the same order in both example files.
+- Cover new features with tests. Use `chrome.i18n.getMessage` for interface text, update both locales and escape dynamic HTML with `RedirectEngine.escapeHtml`.
+- Run `npm test` before committing. Use the [test checklist](./test/TESTING_GUIDE.en.md) for affected browser behavior. The `prepare` script run by `npm ci` configures the [pre-push hook](./.githooks/pre-push) to repeat the suite before a push.
+- Describe the purpose and verification steps in your pull request. For bug reports, include Chrome and extension versions, a minimal rule, input URL, expected result and actual result. Redact private data.
 
-## Reporting Issues
+## Documentation and default rules
 
-Please use [GitHub Issues](https://github.com/PlayerYK/AutoRedirect/issues) to report bugs or request features. Include:
+Keep [English](./docs/) and [Chinese](./docs/zh/) pages in sync. Use `npm run docs:dev` while writing. Run `npm run docs:build`, then `npm run docs:preview` to check the generated site.
 
-- Browser version
-- Extension version
-- Steps to reproduce
-- Expected vs actual behavior
+The [site build](./docs/.vitepress/config.mjs) copies both example files to the root of `docs/.vitepress/dist/` and generates redirects for old example links. Changes to the examples affect new installations because the extension fetches them when there is no local configuration. The [Pages workflow](./.github/workflows/deploy-docs.yml) publishes the site on pushes to `master` or manual dispatch.
 
+## Prepare a release
+
+Run the [build script](./build.js) on macOS or Linux. Packaging also requires the system `zip` command. Copy any previous archive you need to keep outside `dist/` first.
+
+**Each command below increments the version and clears `dist/`.** Choose one.
+
+| Goal | Command | Output |
+| --- | --- | --- |
+| Inspect an unpacked build with a new version | `npm run build` | `dist/manifest.json` and extension files |
+| Prepare a Chrome Web Store ZIP | `npm run package` (alias `npm run pack`) | Unpacked files and `dist/AutoRedirect-<version>.zip` |
+
+The default bump is a patch. Append `-- --minor` or `-- --major` for a minor or major release. The script reads the version from `src/manifest.json` and updates it along with `package.json` and `package-lock.json`. Check that all versions agree, that the ZIP has `manifest.json` at its root and that the unpacked `dist/` passes browser checks. Store descriptions live in [store/](./store/). Upload and publication are separate maintainer actions.

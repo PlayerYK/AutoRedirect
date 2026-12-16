@@ -1,48 +1,20 @@
-**AutoRedirect** is a Manifest V3 Chrome extension for URL redirection — environment switching, domain migration, and redirect link optimization.
+AutoRedirect lets you write URL redirect rules in Chrome. Switch between development servers, migrate a site while keeping its paths, or open a web preview of a local file.
 
-## Features
+## What you can do
 
-- **Multiple matching modes** — Exact, prefix, suffix, and wildcard patterns.
-- **URL templates** — Rewrite paths and migrate domains with `{1}`, `{2}` placeholders.
-- **URL extraction** — Skip intermediate redirect pages, go straight to the target.
-- **Local file mapping** — Redirect local `file://` paths to remote servers.
-- **Multi-result selection** — Choose from multiple targets when a rule has several matches.
-- **Batch testing** — Built-in batch URL testing tool to verify rules quickly.
+- Match a complete URL, a prefix, a suffix or text anywhere in the URL.
+- Capture parts of a URL with * and reuse them in the destination with {1} and {2}.
+- Extract an encoded destination from a redirect link.
+- Pick a destination when several rules produce different results.
+- Test one URL or a list of URLs before saving changes.
+- Pause redirects without deleting your rules.
 
-## Examples
+## Example
 
-```
-# Exact match: local port → dev server
-=localhost:3000####https://dev.example.com
+=https://old.example.com/*####https://new.example.com/{1}
 
-# Domain migration: preserve paths
-old-domain.com/*####https://new-domain.com/{1}
-
-# URL extraction: skip Zhihu redirect pages
-link.zhihu.com/?target=####
-
-# Suffix match: local file → online version
-*demo_local.html$####https://www.example.com/demo/
-```
-
-## Who is it for
-
-- **Developers** — Switch between local, dev, staging, and production environments.
-- **Site admins** — Handle domain migrations and URL restructuring.
-- **Everyday users** — Skip ad pages and redirect intermediaries.
-
-## Documentation
-
-Full guide and more examples: [https://playeryk.github.io/AutoRedirect/](https://playeryk.github.io/AutoRedirect/)
-
-## Recent Updates
-
-- Redesigned options page with a cleaner, modern visual style
-- New batch URL testing tool for validating multiple rules at once
-- Enhanced rule editor: line numbers, syntax highlighting, error line indicators, comment toggling
+With this rule, https://old.example.com/docs/start opens https://new.example.com/docs/start. Click the extension icon and try it in Test Tool.
 
 ## Links
 
-- GitHub: [https://github.com/PlayerYK/AutoRedirect](https://github.com/PlayerYK/AutoRedirect)
-- Issues: [https://github.com/PlayerYK/AutoRedirect/issues](https://github.com/PlayerYK/AutoRedirect/issues)
-
+[Documentation](https://playeryk.github.io/AutoRedirect/) · [Source code](https://github.com/PlayerYK/AutoRedirect) · [Report an issue](https://github.com/PlayerYK/AutoRedirect/issues)
